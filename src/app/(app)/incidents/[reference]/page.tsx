@@ -5,7 +5,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   Bot,
-  CircleDot,
   ExternalLink,
   FileText,
   HeartHandshake,
@@ -55,6 +54,14 @@ const eventLabels: Partial<Record<EventType, string>> = {
   AGENT_REVIEWED: "Agent court run",
   DELETED: "Deleted",
 };
+
+/* Six-pixel status dot for the mono event stream. */
+function eventDot(type: EventType): string {
+  if (type === "CONCEALMENT_GRANTED") return "bg-success";
+  if (type === "CONCEALMENT_DENIED" || type === "CONCEALMENT_REVOKED" || type === "DELETED") return "bg-ink-strong";
+  if (type === "FLAGGED" || type === "CONCEALMENT_REQUESTED") return "bg-muted";
+  return "bg-brand";
+}
 
 export default async function IncidentDetailPage({
   params,
@@ -134,8 +141,11 @@ export default async function IncidentDetailPage({
   return (
     <>
       <div className="no-print mb-5">
-        <Link href="/incidents" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-brand">
-          <ArrowLeft size={15} /> Back to reports
+        <Link
+          href="/incidents"
+          className="inline-flex items-center gap-1.5 font-mono text-[12px] uppercase tracking-[0.08em] text-muted transition-colors hover:text-brand"
+        >
+          <ArrowLeft size={15} aria-hidden="true" /> Back to reports
         </Link>
       </div>
 
@@ -147,11 +157,8 @@ export default async function IncidentDetailPage({
           <div className="no-print flex flex-wrap items-center gap-2">
             <PrintButton />
             {viewer.isStaff ? (
-              <Link
-                href={`/admin/incidents/${incident.referenceCode}`}
-                className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-line bg-surface px-3 py-2 text-sm font-medium text-ink hover:border-brand hover:text-brand"
-              >
-                Admin view <ArrowUpRight size={14} />
+              <Link href={`/admin/incidents/${incident.referenceCode}`} className="btn-square-ghost">
+                Admin view <ArrowUpRight size={14} aria-hidden="true" />
               </Link>
             ) : null}
           </div>
@@ -180,7 +187,7 @@ export default async function IncidentDetailPage({
           <Card title="Report details" description="What was submitted">
             <dl>
               <DataRow label="Reference">
-                <span className="numeric">{incident.referenceCode}</span>
+                <span className="data-strong">{incident.referenceCode}</span>
               </DataRow>
               <DataRow label="Platform">
                 {incident.platformName ?? labelFor(PLATFORM_CATEGORIES, incident.platformCategory)}
@@ -206,11 +213,11 @@ export default async function IncidentDetailPage({
 
           <Card title="Harms recorded" description="Impact captured at submission">
             {incident.harms.length === 0 ? (
-              <p className="text-sm text-faint">No individual harms were recorded.</p>
+              <p className="font-mono text-[12px] text-muted">No individual harms were recorded.</p>
             ) : (
               <ul className="grid gap-3 sm:grid-cols-2">
                 {incident.harms.map((harm) => (
-                  <li key={harm.id} className="rounded-[var(--radius-md)] border border-line bg-sunken/50 px-4 py-3">
+                  <li key={harm.id} className="border border-line bg-sunken/40 px-4 py-3">
                     <div className="flex items-start justify-between gap-3">
                       <p className="text-sm font-medium text-ink">
                         {labelFor(HARM_CATEGORIES, harm.harmCategory)}
@@ -219,7 +226,7 @@ export default async function IncidentDetailPage({
                         {harm.severityScore}/5
                       </ToneBadge>
                     </div>
-                    <p className="mt-1 text-xs text-faint">
+                    <p className="mt-1 font-mono text-[11px] text-muted">
                       {harm.harmType} · {labelFor(DURATION_CHOICES, harm.duration)}
                     </p>
                     {harm.elaboration ? (
@@ -233,27 +240,24 @@ export default async function IncidentDetailPage({
 
           <Card title="Timeline" description="Append-only record of what happened to this report">
             {incident.events.length === 0 ? (
-              <p className="text-sm text-faint">No timeline events are visible yet.</p>
+              <p className="font-mono text-[12px] text-muted">No timeline events are visible yet.</p>
             ) : (
-              <ol className="space-y-0">
+              <ol className="border-t border-line">
                 {incident.events.map((event) => (
-                  <li key={event.id} className="flex gap-3">
-                    <div className="flex flex-col items-center">
-                      <span className="mt-1 grid size-6 shrink-0 place-items-center rounded-full border border-brand/25 bg-brand-soft text-brand">
-                        <CircleDot size={12} aria-hidden="true" />
-                      </span>
-                      <span className="min-h-6 w-px flex-1 bg-line" aria-hidden="true" />
-                    </div>
-                    <div className="pb-4">
-                      <p className="text-sm font-medium text-ink">
-                        {eventLabels[event.eventType] ?? event.eventType.replaceAll("_", " ")}
-                      </p>
-                      <p className="mt-0.5 text-xs text-faint">{formatDateTime(event.createdAt)}</p>
-                      {event.reason ? <p className="mt-1 text-xs text-muted">{event.reason}</p> : null}
+                  <li key={event.id} className="data-row flex gap-3 border-b border-line py-3 last:border-0">
+                    <span className={`mt-1 size-1.5 shrink-0 rounded-full ${eventDot(event.eventType)}`} aria-hidden="true" />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                        <span className="data-strong text-ink">
+                          {eventLabels[event.eventType] ?? event.eventType.replaceAll("_", " ")}
+                        </span>
+                        <span className="shrink-0 text-muted">{formatDateTime(event.createdAt)}</span>
+                      </div>
+                      {event.reason ? <p className="mt-1 text-muted">{event.reason}</p> : null}
                       {event.fromValue || event.toValue ? (
-                        <p className="mt-1 text-xs text-muted">
+                        <p className="mt-1 text-muted">
                           {event.fromValue ?? "—"}
-                          <ArrowRight className="mx-1 inline h-3 w-3" aria-hidden="true" />
+                          <ArrowRight className="mx-1 inline size-3" aria-hidden="true" />
                           {event.toValue ?? "—"}
                         </p>
                       ) : null}
@@ -266,19 +270,19 @@ export default async function IncidentDetailPage({
 
           <Card title="Notes" description="Context added by reporters and reviewers">
             {incident.notes.length === 0 ? (
-              <p className="mb-4 text-sm text-faint">No notes have been added.</p>
+              <p className="mb-4 font-mono text-[12px] text-muted">No notes have been added.</p>
             ) : (
               <ul className="mb-5 space-y-3">
                 {incident.notes.map((note) => (
-                  <li key={note.id} className="rounded-[var(--radius-md)] border border-line bg-sunken/40 px-4 py-3">
+                  <li key={note.id} className="border border-line bg-sunken/40 px-4 py-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-xs font-medium text-ink">
+                      <p className="data-row data-strong">
                         {note.authorUser?.name ?? note.authorReporter?.alias ?? "Unknown author"}
                       </p>
-                      <p className="text-xs text-faint">{formatDateTime(note.createdAt)}</p>
+                      <p className="data-row">{formatDateTime(note.createdAt)}</p>
                     </div>
-                    <p className="mt-2 text-sm leading-relaxed text-muted">{note.body}</p>
-                    {note.isRedacted ? <ToneBadge tone="warning">Redacted</ToneBadge> : null}
+                    <p className="mt-2 text-sm leading-relaxed text-ink">{note.body}</p>
+                    {note.isRedacted ? <span className="mt-2 block"><ToneBadge tone="warning">Redacted</ToneBadge></span> : null}
                   </li>
                 ))}
               </ul>
@@ -301,20 +305,20 @@ export default async function IncidentDetailPage({
               <DataRow label="Case">
                 {incident.case ? (
                   viewer.isStaff ? (
-                    <Link href="/admin/cases" className="numeric text-brand hover:underline">
+                    <Link href="/admin/cases" className="data-strong text-brand hover:underline">
                       {incident.case.caseCode}
                     </Link>
                   ) : (
-                    <span className="numeric">{incident.case.caseCode}</span>
+                    <span className="data-strong">{incident.case.caseCode}</span>
                   )
                 ) : (
-                  <span className="text-faint">Not linked</span>
+                  <span className="text-muted">Not linked</span>
                 )}
               </DataRow>
             </dl>
             {canRequestConcealment ? (
               <div className="no-print mt-4 border-t border-line pt-4">
-                <p className="mb-2 text-xs leading-relaxed text-muted">
+                <p className="mb-3 text-xs leading-relaxed text-muted">
                   Request that your identity be concealed from review staff. A human approves or denies the request.
                 </p>
                 <RequestConcealmentForm incidentId={incident.id} referenceCode={incident.referenceCode} />
@@ -324,17 +328,17 @@ export default async function IncidentDetailPage({
 
           <Card title="Flags" description="Review signals on this report">
             {incident.flags.length === 0 ? (
-              <p className="text-sm text-faint">No active flags.</p>
+              <p className="font-mono text-[12px] text-muted">No active flags.</p>
             ) : (
               <ul className="space-y-2">
                 {incident.flags.map((flag) => (
-                  <li key={flag.id} className="rounded-[var(--radius-md)] border border-line px-3 py-2.5">
+                  <li key={flag.id} className="border border-line px-3 py-2.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <FlagBadge type={flag.flagType} />
                       <ToneBadge tone={flag.status === "OPEN" ? "warning" : "neutral"}>{flag.status.toLowerCase()}</ToneBadge>
-                      <span className="ml-auto text-xs text-faint">{flag.source}</span>
+                      <span className="ml-auto font-mono text-[11px] text-muted">{flag.source}</span>
                     </div>
-                    {flag.reason ? <p className="mt-1.5 text-xs text-muted">{flag.reason}</p> : null}
+                    {flag.reason ? <p className="mt-1.5 text-xs leading-relaxed text-muted">{flag.reason}</p> : null}
                   </li>
                 ))}
               </ul>
@@ -346,7 +350,7 @@ export default async function IncidentDetailPage({
               <>
                 <dl>
                   <DataRow label="Run">
-                    <span className="numeric">{latestRun.id.slice(0, 12)}…</span>
+                    <span className="data-strong">{latestRun.id.slice(0, 12)}…</span>
                   </DataRow>
                   <DataRow label="Status">
                     <ToneBadge tone={latestRun.status === "COMPLETED" ? "success" : latestRun.status === "FAILED" ? "danger" : "info"}>
@@ -361,22 +365,22 @@ export default async function IncidentDetailPage({
                   </DataRow>
                 </dl>
                 {judgeVerdict ? (
-                  <blockquote className="mt-3 rounded-[var(--radius-md)] border border-brand/25 bg-brand-soft/40 px-4 py-3 text-sm italic text-brand">
+                  <blockquote className="mt-3 border-l-2 border-brand bg-brand-soft px-4 py-3 text-sm italic leading-relaxed text-brand">
                     “{judgeVerdict.summary}”
                   </blockquote>
                 ) : null}
                 {viewer.isStaff ? (
                   <Link
                     href={`/admin/court/${latestRun.id}`}
-                    className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-brand hover:underline"
+                    className="mt-4 inline-flex items-center gap-1.5 font-mono text-[12px] uppercase tracking-[0.08em] text-brand hover:underline"
                   >
-                    Open verdict <ArrowUpRight size={14} />
+                    Open verdict <ArrowUpRight size={14} aria-hidden="true" />
                   </Link>
                 ) : null}
               </>
             ) : (
               <>
-                <p className="mb-3 text-sm text-faint">No agent run has been recorded for this report.</p>
+                <p className="mb-3 font-mono text-[12px] text-muted">No agent run has been recorded for this report.</p>
                 {viewer.isStaff ? (
                   <div className="no-print">
                     <RequestCourtRunForm incidentId={incident.id} referenceCode={incident.referenceCode} />
@@ -392,11 +396,11 @@ export default async function IncidentDetailPage({
             action={<HeartHandshake size={16} className="text-brand" aria-hidden="true" />}
           >
             {resources.length === 0 ? (
-              <p className="text-sm text-faint">No resources are available yet.</p>
+              <p className="font-mono text-[12px] text-muted">No resources are available yet.</p>
             ) : (
               <ul className="space-y-2">
                 {resources.map((resource) => (
-                  <li key={resource.id} className="rounded-[var(--radius-md)] border border-line px-3 py-2.5">
+                  <li key={resource.id} className="border border-line px-3 py-2.5">
                     <p className="text-sm font-medium text-ink">{resource.title}</p>
                     <p className="mt-1 text-xs leading-relaxed text-muted">{resource.description}</p>
                     {resource.externalLink ? (
@@ -404,9 +408,9 @@ export default async function IncidentDetailPage({
                         href={resource.externalLink}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline"
+                        className="mt-2 inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.08em] text-brand hover:underline"
                       >
-                        Visit resource <ExternalLink size={12} />
+                        Visit resource <ExternalLink size={12} aria-hidden="true" />
                       </a>
                     ) : null}
                   </li>
@@ -420,21 +424,21 @@ export default async function IncidentDetailPage({
               Printing produces a local copy for your records. Platform exports are recorded in the audit log; your
               pseudonym stays protected wherever concealment is active.
             </p>
-            <Link href="/resources" className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-brand hover:underline">
-              <Bot size={13} /> How the court uses this data
+            <Link href="/resources" className="mt-3 inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-brand hover:underline">
+              <Bot size={13} aria-hidden="true" /> How the court uses this data
             </Link>
           </Card>
 
           {incident.decisions.length > 0 ? (
             <Card title="Concealment history" description="All recorded decisions">
-              <ul className="space-y-2">
+              <ul className="border-t border-line">
                 {incident.decisions.map((decision) => (
-                  <li key={decision.id} className="border-b border-line pb-2 last:border-0 last:pb-0">
+                  <li key={decision.id} className="data-row border-b border-line py-2.5 last:border-0">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-medium text-ink">{decision.decision}</span>
-                      <span className="text-xs text-faint">{formatDateTime(decision.decidedAt)}</span>
+                      <span className="data-strong text-ink">{decision.decision}</span>
+                      <span className="shrink-0 text-muted">{formatDateTime(decision.decidedAt)}</span>
                     </div>
-                    {decision.rationale ? <p className="mt-1 text-xs text-muted">{decision.rationale}</p> : null}
+                    {decision.rationale ? <p className="mt-1 text-muted">{decision.rationale}</p> : null}
                   </li>
                 ))}
               </ul>
@@ -444,9 +448,9 @@ export default async function IncidentDetailPage({
       </div>
 
       {incident.case ? (
-        <div className="mt-5 flex items-center gap-2 text-xs text-faint">
+        <div className="mt-5 flex items-center gap-2 font-mono text-[11px] text-muted">
           <FileText size={14} aria-hidden="true" />
-          Linked case <span className="numeric text-brand">{incident.case.caseCode}</span>
+          Linked case <span className="data-strong text-brand">{incident.case.caseCode}</span>
           <ShieldCheck size={14} className="ml-2" aria-hidden="true" />
           Case membership never exposes reporter contact details.
         </div>

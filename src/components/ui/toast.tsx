@@ -31,14 +31,16 @@ const toneIcon: Record<BadgeTone, LucideIcon> = {
   info: Info,
 };
 
+/* Toast panels are square and grayscale. The only accent is the #52a8ff focus
+ * ring on the dismiss control; no green brand colour survives here. */
 const toneClass: Record<BadgeTone, string> = {
   neutral: "text-muted",
   brand: "text-brand",
-  accent: "text-accent",
-  success: "text-success",
-  warning: "text-warning",
-  danger: "text-danger",
-  info: "text-info",
+  accent: "text-ink",
+  success: "text-ink",
+  warning: "text-muted",
+  danger: "text-ink-strong",
+  info: "text-brand",
 };
 
 export interface ToastProps {
@@ -52,7 +54,7 @@ export function Toast({ message, onDismiss }: ToastProps) {
   const Icon = toneIcon[tone];
 
   return (
-    <div className="pointer-events-auto flex w-full gap-3 rounded-[var(--radius-md)] border border-line bg-surface p-4 shadow-md">
+    <div className="card-raised pointer-events-auto flex w-full gap-3 p-4">
       <Icon
         className={cn("mt-0.5 size-5 shrink-0", toneClass[tone])}
         aria-hidden="true"
@@ -69,7 +71,7 @@ export function Toast({ message, onDismiss }: ToastProps) {
         type="button"
         onClick={() => onDismiss(message.id)}
         aria-label="Dismiss notification"
-        className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-sm text-faint transition-colors duration-150 hover:bg-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="flex size-7 shrink-0 cursor-pointer items-center justify-center text-faint transition-colors duration-150 hover:bg-sunken hover:text-ink-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
       >
         <X className="size-4" aria-hidden="true" />
       </button>

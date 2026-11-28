@@ -38,9 +38,9 @@ export function Skeleton({
           ))}
         </span>
       ) : variant === "circle" ? (
-        <span className="skeleton block size-10 rounded-full" aria-hidden="true" />
+        <span className="skeleton block size-10" aria-hidden="true" />
       ) : (
-        <span className="skeleton block h-24 w-full rounded-md" aria-hidden="true" />
+        <span className="skeleton block h-24 w-full" aria-hidden="true" />
       )}
     </div>
   );

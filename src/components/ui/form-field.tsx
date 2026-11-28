@@ -51,7 +51,7 @@ export function FormField({
         {label}
         {required ? (
           <>
-            <span className="ml-0.5 text-danger" aria-hidden="true">
+            <span className="ml-0.5 text-ink-strong" aria-hidden="true">
               *
             </span>
             <span className="sr-only"> (required)</span>
@@ -68,7 +68,7 @@ export function FormField({
         <p
           id={errorId}
           role="alert"
-          className="mt-1.5 flex items-start gap-1.5 text-xs leading-relaxed text-danger"
+          className="mt-1.5 flex items-start gap-1.5 font-mono text-xs leading-relaxed text-ink-strong"
         >
           <AlertCircle className="mt-px size-3.5 shrink-0" aria-hidden="true" />
           {error}

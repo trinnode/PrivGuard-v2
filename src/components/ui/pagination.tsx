@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react";
 
 import { cn } from "./cn";
 
@@ -36,7 +36,7 @@ function buildPages(
 }
 
 const pageButtonClass =
-  "flex size-9 cursor-pointer items-center justify-center rounded-sm border border-line bg-surface text-sm text-ink transition-colors duration-150 hover:border-line-strong hover:bg-sunken disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "flex size-9 cursor-pointer items-center justify-center border border-line bg-surface font-mono text-xs tabular text-ink transition-colors duration-150 hover:border-line-strong hover:bg-sunken disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 /** Page navigation with ellipses, current-page state and disabled bounds. */
 export function Pagination({
@@ -68,9 +68,9 @@ export function Pagination({
           <span
             key={`ellipsis-${index}`}
             aria-hidden="true"
-            className="flex size-9 items-center justify-center text-sm text-faint"
+            className="flex size-9 items-center justify-center font-mono text-xs text-faint"
           >
-            …
+            <MoreHorizontal className="size-4" aria-hidden="true" />
           </span>
         ) : (
           <button
@@ -80,7 +80,8 @@ export function Pagination({
             aria-current={item === page ? "page" : undefined}
             className={cn(
               pageButtonClass,
-              item === page && "border-brand bg-brand-soft font-semibold text-brand",
+              item === page &&
+                "border-ink-strong bg-ink-strong font-semibold text-[#121212] hover:bg-ink-strong",
             )}
           >
             {item}

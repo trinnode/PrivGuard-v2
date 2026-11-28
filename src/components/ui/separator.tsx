@@ -37,7 +37,10 @@ export function Separator({
         {...props}
       >
         <span className="h-px flex-1 bg-line" aria-hidden="true" />
-        <span className="text-xs font-medium text-faint" aria-hidden="true">
+        <span
+          className="font-mono text-[10px] uppercase tracking-wider text-faint"
+          aria-hidden="true"
+        >
           {label}
         </span>
         <span className="h-px flex-1 bg-line" aria-hidden="true" />

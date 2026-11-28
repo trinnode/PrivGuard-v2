@@ -5,14 +5,26 @@ import { cn } from "./cn";
 
 export type FindingSeverityValue = keyof typeof findingSeverityConfig;
 
+/* Square tracks. Fills are restricted to grayscale, #52a8ff blue and #62c073
+ * green — no other hues enter the meter. */
+const toneFill: Record<BadgeTone, string> = {
+  neutral: "bg-muted",
+  brand: "bg-brand",
+  accent: "bg-accent",
+  success: "bg-accent",
+  warning: "bg-muted",
+  danger: "bg-ink-strong",
+  info: "bg-brand",
+};
+
 const toneText: Record<BadgeTone, string> = {
   neutral: "text-muted",
   brand: "text-brand",
   accent: "text-accent",
-  success: "text-success",
-  warning: "text-warning",
-  danger: "text-danger",
-  info: "text-info",
+  success: "text-accent",
+  warning: "text-muted",
+  danger: "text-ink-strong",
+  info: "text-brand",
 };
 
 /** The four ranked levels. INFO sits below them and fills nothing. */
@@ -31,8 +43,9 @@ export interface SeverityMeterProps {
 }
 
 /**
- * Four labelled segments plus an explicit text value. A screen-reader user and
- * a colour-blind user both get the severity from the label, never from hue alone.
+ * Four labelled square segments plus an explicit text value. A screen-reader
+ * user and a colour-blind user both get the severity from the label, never
+ * from hue alone.
  */
 export function SeverityMeter({
   severity,
@@ -42,25 +55,25 @@ export function SeverityMeter({
   const config = findingSeverityConfig[severity];
   const filledCount = config.weight;
   const textClass = toneText[config.tone];
+  const fillClass = toneFill[config.tone];
 
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <div className="flex gap-1.5">
+      <div className="flex gap-1.5" aria-hidden="true">
         {SEGMENTS.map((segment, index) => {
           const filled = index < filledCount;
           return (
             <div key={segment.value} className="flex min-w-0 flex-1 flex-col gap-1">
               <span
                 className={cn(
-                  "h-1.5 w-full rounded-full transition-colors duration-200",
-                  filled ? cn(textClass, "bg-current") : "bg-line",
+                  "h-1.5 w-full transition-colors duration-200",
+                  filled ? fillClass : "bg-sunken ring-1 ring-line",
                 )}
-                aria-hidden="true"
               />
               {showLabels ? (
                 <span
                   className={cn(
-                    "truncate text-[10px] font-medium leading-none",
+                    "truncate font-mono text-[10px] uppercase leading-none",
                     filled ? textClass : "text-faint",
                   )}
                 >
@@ -71,7 +84,7 @@ export function SeverityMeter({
           );
         })}
       </div>
-      <p className={cn("text-xs font-semibold", textClass)}>
+      <p className={cn("font-mono text-xs uppercase", textClass)}>
         {config.label}
         {filledCount === 0 ? " · no ranked levels met" : ""}
       </p>

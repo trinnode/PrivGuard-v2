@@ -52,11 +52,11 @@ export function DataTable<T>({
   return (
     <div
       className={cn(
-        "w-full overflow-x-auto rounded-[var(--radius-lg)] border border-line bg-surface",
+        "w-full overflow-x-auto border border-line bg-surface",
         className,
       )}
     >
-      <table className="w-full min-w-[36rem] border-collapse text-sm">
+      <table className="w-full min-w-[36rem] border-collapse font-mono text-xs">
         <caption className="sr-only">{caption}</caption>
         <thead className="sticky top-0 z-10 bg-sunken">
           <tr>
@@ -81,7 +81,7 @@ export function DataTable<T>({
                   scope="col"
                   aria-sort={ariaSort}
                   className={cn(
-                    "whitespace-nowrap border-b border-line px-4 py-3 text-xs font-semibold uppercase tracking-wider text-muted",
+                    "whitespace-nowrap border-b border-line px-4 py-3 font-normal uppercase tracking-wider text-muted",
                     alignClass[column.align ?? "left"],
                   )}
                 >
@@ -90,7 +90,7 @@ export function DataTable<T>({
                       type="button"
                       onClick={() => onSort(column.key)}
                       aria-label={`Sort by ${column.header}`}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm transition-colors duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                      className="inline-flex cursor-pointer items-center gap-1.5 transition-colors duration-150 hover:text-ink-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                     >
                       {column.header}
                       <SortIcon className="size-3.5" aria-hidden="true" />
@@ -119,7 +119,7 @@ export function DataTable<T>({
             data.map((row) => (
               <tr
                 key={rowKey(row)}
-                className="border-b border-line transition-colors duration-150 last:border-0 hover:bg-sunken/60"
+                className="border-b border-line transition-colors duration-150 last:border-0 hover:bg-white/[0.03]"
               >
                 {columns.map((column) => (
                   <td

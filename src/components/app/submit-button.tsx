@@ -3,11 +3,10 @@
 import { useFormStatus } from "react-dom";
 
 const variants = {
-  primary:
-    "bg-brand text-brand-ink hover:bg-brand-strong border border-brand hover:border-brand-strong",
-  secondary: "bg-surface text-ink border border-line hover:border-brand hover:text-brand",
-  danger: "bg-danger-soft text-danger border border-danger/30 hover:border-danger",
-  quiet: "bg-transparent text-muted border border-transparent hover:text-ink hover:bg-sunken",
+  primary: "btn-square",
+  secondary: "btn-square-ghost",
+  danger: "btn-square-ghost text-ink-strong",
+  quiet: "btn-square-ghost border-transparent",
 } as const;
 
 export function SubmitButton({
@@ -28,7 +27,7 @@ export function SubmitButton({
     <button
       type="submit"
       disabled={disabled || pending}
-      className={`inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-sm)] px-3 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${variants[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-60 ${variants[variant]} ${className}`}
     >
       {pending ? pendingLabel : children}
     </button>

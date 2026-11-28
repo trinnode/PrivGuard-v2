@@ -1,13 +1,14 @@
 import { cn } from "./cn";
 
+/* Square track; fills limited to grayscale, blue and green. */
 const toneClass = {
   neutral: "bg-muted",
   brand: "bg-brand",
   accent: "bg-accent",
-  success: "bg-success",
-  warning: "bg-warning",
-  danger: "bg-danger",
-  info: "bg-info",
+  success: "bg-accent",
+  warning: "bg-muted",
+  danger: "bg-ink-strong",
+  info: "bg-brand",
 } as const;
 
 export type ProgressTone = keyof typeof toneClass;
@@ -40,9 +41,15 @@ export function ProgressBar({
     <div className={cn("w-full", className)}>
       {label || showValue ? (
         <div className="mb-1.5 flex items-baseline justify-between gap-3">
-          {label ? <span className="text-xs text-muted">{label}</span> : <span />}
+          {label ? (
+            <span className="font-mono text-xs uppercase text-muted">
+              {label}
+            </span>
+          ) : (
+            <span />
+          )}
           {showValue ? (
-            <span className="numeric text-xs font-medium text-ink">
+            <span className="font-mono text-xs tabular text-ink">
               {percent}%
             </span>
           ) : null}
@@ -55,11 +62,11 @@ export function ProgressBar({
         aria-valuemax={safeMax}
         aria-valuetext={`${percent}%`}
         aria-label={accessibleName}
-        className="h-2 w-full overflow-hidden rounded-full bg-sunken"
+        className="h-2 w-full overflow-hidden bg-sunken ring-1 ring-line"
       >
         <div
           className={cn(
-            "h-full rounded-full transition-[width] duration-300 ease-out",
+            "h-full transition-[width] duration-300 ease-out",
             toneClass[tone],
           )}
           style={{ width: `${percent}%` }}

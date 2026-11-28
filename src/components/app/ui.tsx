@@ -1,13 +1,13 @@
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import { ArrowLeft, ArrowRight, Inbox } from "lucide-react";
+import { VChip, type ChipStatus } from "@/components/darktech";
 import {
   concealmentConfig,
   flagConfig,
   findingSeverityConfig,
   moderationConfig,
   statusConfig,
-  toneClasses,
 } from "@/lib/constants";
 import type {
   ConcealmentStatus,
@@ -17,7 +17,18 @@ import type {
   ModerationStatus,
 } from "@/generated/prisma/client";
 
-type Tone = keyof typeof toneClasses;
+type Tone = "neutral" | "brand" | "accent" | "success" | "warning" | "danger" | "info";
+
+/* Closed tone map — the only accents are #52a8ff (active) and #62c073 (success). */
+const toneToChip: Record<Tone, ChipStatus> = {
+  neutral: "neutral",
+  brand: "active",
+  accent: "pass",
+  success: "pass",
+  warning: "warn",
+  danger: "fail",
+  info: "active",
+};
 
 export function ToneBadge({
   tone = "neutral",
@@ -28,13 +39,8 @@ export function ToneBadge({
   children: React.ReactNode;
   className?: string;
 }) {
-  return (
-    <span
-      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${toneClasses[tone]} ${className}`}
-    >
-      {children}
-    </span>
-  );
+  const chip = <VChip status={toneToChip[tone] ?? "neutral"}>{children}</VChip>;
+  return className ? <span className={className}>{chip}</span> : chip;
 }
 
 export function StatusBadge({ status }: { status: IncidentStatus }) {
@@ -79,12 +85,14 @@ export function PageHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <header className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <header className="mb-7 flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         {eyebrow ? (
-          <p className="mb-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-brand">{eyebrow}</p>
+          <p className="mb-2 font-mono text-[12px] uppercase tracking-[0.12em] text-brand">{eyebrow}</p>
         ) : null}
-        <h1 className="text-2xl tracking-tight sm:text-[1.75rem]">{title}</h1>
+        <h1 className="font-display text-2xl font-medium tracking-[-0.035em] text-ink-strong sm:text-[28px]">
+          {title}
+        </h1>
         {description ? <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">{description}</p> : null}
       </div>
       {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
@@ -108,12 +116,12 @@ export function Card({
   bodyClassName?: string;
 }) {
   return (
-    <section className={`card overflow-hidden ${className}`}>
+    <section className={`card ${className}`}>
       {title ? (
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-5 py-4">
-          <div>
-            <h2 className="text-base">{title}</h2>
-            {description ? <p className="mt-1 text-xs text-muted">{description}</p> : null}
+          <div className="min-w-0">
+            <h2 className="font-display text-base font-medium tracking-[-0.02em] text-ink-strong">{title}</h2>
+            {description ? <p className="mt-1 font-mono text-[12px] text-muted">{description}</p> : null}
           </div>
           {action ? <div className="shrink-0">{action}</div> : null}
         </div>
@@ -136,17 +144,21 @@ export function KpiCard({
   icon: LucideIcon;
   tone?: Tone;
 }) {
+  const iconColor =
+    tone === "accent" || tone === "success"
+      ? "text-success"
+      : tone === "brand" || tone === "info"
+        ? "text-brand"
+        : "text-muted";
+
   return (
     <article className="card flex items-start justify-between gap-4 px-5 py-4">
       <div className="min-w-0">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted">{label}</p>
-        <p className="numeric mt-2 text-2xl font-semibold leading-none text-ink-strong">{value}</p>
-        {hint ? <p className="mt-2 text-xs text-faint">{hint}</p> : null}
+        <p className="label mb-2">{label}</p>
+        <p className="font-mono text-[30px] font-medium leading-none tracking-[-0.04em] text-ink-strong">{value}</p>
+        {hint ? <p className="data-row mt-3">{hint}</p> : null}
       </div>
-      <span
-        className={`grid size-10 shrink-0 place-items-center rounded-[var(--radius-md)] border ${toneClasses[tone]}`}
-        aria-hidden="true"
-      >
+      <span className={`grid size-10 shrink-0 place-items-center border border-line bg-sunken ${iconColor}`} aria-hidden="true">
         <Icon size={18} strokeWidth={1.8} />
       </span>
     </article>
@@ -166,12 +178,14 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 px-6 py-14 text-center">
-      <span className="grid size-12 place-items-center rounded-full border border-line bg-sunken text-muted">
-        <Icon size={20} strokeWidth={1.7} />
+      <span className="grid size-12 place-items-center border border-line bg-sunken text-muted">
+        <Icon size={20} strokeWidth={1.7} aria-hidden="true" />
       </span>
       <div>
-        <p className="font-medium text-ink">{title}</p>
-        {description ? <p className="mx-auto mt-1 max-w-sm text-sm text-muted">{description}</p> : null}
+        <p className="font-display text-base font-medium text-ink-strong">{title}</p>
+        {description ? (
+          <p className="mx-auto mt-1 max-w-sm font-mono text-[12px] leading-relaxed text-muted">{description}</p>
+        ) : null}
       </div>
       {action}
     </div>
@@ -187,8 +201,8 @@ export function DataRow({
 }) {
   return (
     <div className="flex flex-col gap-1 border-b border-line py-2.5 last:border-0 sm:flex-row sm:gap-4">
-      <dt className="w-44 shrink-0 text-xs font-medium text-muted">{label}</dt>
-      <dd className="min-w-0 text-sm text-ink">{children}</dd>
+      <dt className="label mb-0 w-44 shrink-0">{label}</dt>
+      <dd className="data-row data-strong min-w-0">{children}</dd>
     </div>
   );
 }
@@ -197,9 +211,9 @@ export function BackLink({ href, children }: { href: string; children: React.Rea
   return (
     <Link
       href={href}
-      className="inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-brand"
+      className="inline-flex items-center gap-1.5 font-mono text-[12px] uppercase tracking-[0.08em] text-muted transition-colors hover:text-brand"
     >
-      <ArrowLeft size={15} />
+      <ArrowLeft size={15} aria-hidden="true" />
       {children}
     </Link>
   );
@@ -225,32 +239,26 @@ export function Pagination({
 
   return (
     <nav className="flex items-center justify-between gap-3 border-t border-line px-5 py-3" aria-label="Pagination">
-      <span className="text-xs text-muted">
-        Page <span className="numeric text-ink">{page}</span> of <span className="numeric text-ink">{totalPages}</span>
+      <span className="data-row">
+        Page <span className="data-strong">{page}</span> of <span className="data-strong">{totalPages}</span>
       </span>
       <div className="flex items-center gap-2">
         {page > 1 ? (
-          <Link
-            href={hrefFor(page - 1)}
-            className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-brand hover:text-brand"
-          >
-            <ArrowLeft size={14} /> Previous
+          <Link href={hrefFor(page - 1)} className="btn-square-ghost px-3 py-1.5 font-mono text-[11px]">
+            <ArrowLeft size={14} aria-hidden="true" /> Previous
           </Link>
         ) : (
-          <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-line px-3 py-1.5 text-xs text-faint opacity-60">
-            <ArrowLeft size={14} /> Previous
+          <span className="inline-flex items-center gap-1.5 border border-line px-3 py-1.5 font-mono text-[11px] text-muted opacity-60">
+            <ArrowLeft size={14} aria-hidden="true" /> Previous
           </span>
         )}
         {page < totalPages ? (
-          <Link
-            href={hrefFor(page + 1)}
-            className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-brand hover:text-brand"
-          >
-            Next <ArrowRight size={14} />
+          <Link href={hrefFor(page + 1)} className="btn-square-ghost px-3 py-1.5 font-mono text-[11px]">
+            Next <ArrowRight size={14} aria-hidden="true" />
           </Link>
         ) : (
-          <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-line px-3 py-1.5 text-xs text-faint opacity-60">
-            Next <ArrowRight size={14} />
+          <span className="inline-flex items-center gap-1.5 border border-line px-3 py-1.5 font-mono text-[11px] text-muted opacity-60">
+            Next <ArrowRight size={14} aria-hidden="true" />
           </span>
         )}
       </div>
@@ -260,7 +268,7 @@ export function Pagination({
 
 export function TableHead({ children }: { children: React.ReactNode }) {
   return (
-    <th scope="col" className="border-b border-line px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted">
+    <th scope="col" className="label mb-0 border-b border-line px-4 py-3 text-left whitespace-nowrap">
       {children}
     </th>
   );
@@ -276,7 +284,7 @@ export function TableCell({
   title?: string;
 }) {
   return (
-    <td title={title} className={`border-b border-line px-4 py-3 align-middle text-sm ${className}`}>
+    <td title={title} className={`data-row border-b border-line px-4 py-3 align-middle ${className}`}>
       {children}
     </td>
   );

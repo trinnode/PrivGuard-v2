@@ -20,6 +20,12 @@ import {
   PLATFORM_CATEGORIES,
   labelFor,
 } from "@/lib/taxonomy";
+import {
+  concealmentConfig,
+  flagConfig,
+  moderationConfig,
+  statusConfig,
+} from "@/lib/constants";
 import { requireStaff } from "@/components/app/access";
 import {
   AddFlagForm,
@@ -32,19 +38,8 @@ import {
   StatusForm,
 } from "@/components/app/review-actions";
 import { moderationOptions, statusOptions } from "@/components/app/filter-options";
-import {
-  Card,
-  ConcealmentBadge,
-  DataRow,
-  EmptyState,
-  FlagBadge,
-  ModerationBadge,
-  PageHeader,
-  RiskBadge,
-  SeverityBadge,
-  StatusBadge,
-  ToneBadge,
-} from "@/components/app/ui";
+import type { ChipStatus } from "@/components/darktech";
+import { VChip } from "@/components/darktech";
 import { formatDateTime, severityLabel } from "@/components/app/format";
 
 export const metadata = { title: "Incident review" };
@@ -65,6 +60,90 @@ const eventLabels: Partial<Record<EventType, string>> = {
   AGENT_REVIEWED: "Agent court run",
   DELETED: "Deleted",
 };
+
+type Tone = "neutral" | "brand" | "accent" | "success" | "warning" | "danger" | "info";
+
+function chipStatus(tone: Tone): ChipStatus {
+  if (tone === "brand" || tone === "info") return "active";
+  if (tone === "success" || tone === "accent") return "pass";
+  if (tone === "warning") return "warn";
+  if (tone === "danger") return "fail";
+  return "neutral";
+}
+
+function Chip({ tone = "neutral", children }: { tone?: Tone; children: React.ReactNode }) {
+  return <VChip status={chipStatus(tone)}>{children}</VChip>;
+}
+
+function PageHead({
+  eyebrow,
+  title,
+  description,
+  actions,
+}: {
+  eyebrow?: string;
+  title: string;
+  description?: string;
+  actions?: React.ReactNode;
+}) {
+  return (
+    <header className="mb-7 flex flex-col gap-5 border-b border-[var(--line)] pb-7 sm:flex-row sm:items-end sm:justify-between">
+      <div className="min-w-0">
+        {eyebrow ? <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.18em] text-[#52a8ff]">{eyebrow}</p> : null}
+        <h1 className="font-display text-[clamp(28px,3.6vw,42px)] font-medium leading-[1.04] tracking-[-0.04em] text-white">
+          {title}
+        </h1>
+        {description ? <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#999999]">{description}</p> : null}
+      </div>
+      {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
+    </header>
+  );
+}
+
+function Panel({
+  title,
+  description,
+  action,
+  children,
+  className = "",
+  bodyClassName = "",
+}: {
+  title?: string;
+  description?: string;
+  action?: React.ReactNode;
+  children: React.ReactNode;
+  className?: string;
+  bodyClassName?: string;
+}) {
+  return (
+    <section className={`card ${className}`}>
+      {title ? (
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--line)] px-5 py-4">
+          <div>
+            <h2 className="font-display text-[17px] font-medium tracking-[-0.03em] text-white">{title}</h2>
+            {description ? (
+              <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.12em] text-[#999999]">{description}</p>
+            ) : null}
+          </div>
+          {action ? <div className="shrink-0">{action}</div> : null}
+        </div>
+      ) : null}
+      <div className={`px-5 py-5 ${bodyClassName}`}>{children}</div>
+    </section>
+  );
+}
+
+function DataRow({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="grid gap-1 border-b border-[var(--line)] py-3 last:border-0 sm:grid-cols-[168px_1fr] sm:gap-4">
+      <dt className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#999999]">{label}</dt>
+      <dd className="data-row min-w-0 text-white">{children}</dd>
+    </div>
+  );
+}
+
+const riskTone = (score: number): Tone =>
+  score >= 75 ? "danger" : score >= 50 ? "accent" : score >= 25 ? "warning" : "neutral";
 
 export default async function AdminIncidentPage({ params }: { params: Promise<{ reference: string }> }) {
   const viewer = await requireStaff();
@@ -131,49 +210,34 @@ export default async function AdminIncidentPage({ params }: { params: Promise<{ 
 
   return (
     <>
-      <div className="mb-5">
-        <Link href="/admin/queue" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-brand">
-          <ArrowLeft size={15} /> Back to review queue
+      <div className="mb-6">
+        <Link href="/admin/queue" className="inline-flex items-center gap-2 font-mono text-[12px] text-[#999999] hover:text-[#52a8ff]">
+          <ArrowLeft size={15} aria-hidden="true" /> Back to review queue
         </Link>
       </div>
 
-      <PageHeader
+      <PageHead
         eyebrow={`Admin · ${incident.referenceCode}`}
         title={labelFor(INCIDENT_CLASSIFICATIONS, incident.classification)}
         description="Full case record for human review. Agent verdicts shown here are advisory; the decision record below is authoritative."
         actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <Link
-              href={`/incidents/${incident.referenceCode}`}
-              className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-line bg-surface px-3 py-2 text-sm font-medium text-ink hover:border-brand hover:text-brand"
-            >
-              Reporter view <ArrowUpRight size={14} />
-            </Link>
-          </div>
+          <Link href={`/incidents/${incident.referenceCode}`} className="btn-square btn-square-ghost">
+            Reporter view <ArrowUpRight size={14} aria-hidden="true" />
+          </Link>
         }
       />
 
-      <div className="mb-5 flex flex-wrap items-center gap-2">
-        <StatusBadge status={incident.status} />
-        <ModerationBadge status={incident.moderationStatus} />
-        <ConcealmentBadge status={incident.concealmentStatus} />
-        <SeverityBadge
-          severity={
-            incident.severityRating === 1
-              ? "LOW"
-              : incident.severityRating === 2
-                ? "MEDIUM"
-                : incident.severityRating === 3
-                  ? "HIGH"
-                  : "CRITICAL"
-          }
-        />
-        <RiskBadge score={incident.riskScore} />
+      <div className="mb-6 flex flex-wrap items-center gap-2">
+        <Chip tone={statusConfig[incident.status].tone}>{statusConfig[incident.status].label}</Chip>
+        <Chip tone={moderationConfig[incident.moderationStatus].tone}>{moderationConfig[incident.moderationStatus].label}</Chip>
+        <Chip tone={concealmentConfig[incident.concealmentStatus].tone}>{concealmentConfig[incident.concealmentStatus].label}</Chip>
+        <Chip tone="warning">{severityLabel(incident.severityRating)}</Chip>
+        <Chip tone={riskTone(incident.riskScore)}>risk {incident.riskScore}</Chip>
       </div>
 
       <div className="grid gap-5 xl:grid-cols-3">
         <div className="space-y-5 xl:col-span-2">
-          <Card title="Submitted report" description="Original narrative and structured context">
+          <Panel title="Submitted report" description="Original narrative and structured context">
             <dl>
               <DataRow label="Platform">
                 {incident.platformName ?? labelFor(PLATFORM_CATEGORIES, incident.platformCategory)}
@@ -183,77 +247,73 @@ export default async function AdminIncidentPage({ params }: { params: Promise<{ 
               <DataRow label="Who was involved">{labelFor(ACTOR_CHOICES, incident.actorInvolvement)}</DataRow>
               {incident.actorDescription ? <DataRow label="Description">{incident.actorDescription}</DataRow> : null}
               <DataRow label="Duplicate signal">
-                {incident.duplicateCandidate ? <ToneBadge tone="warning">Candidate</ToneBadge> : "None"}
+                {incident.duplicateCandidate ? <Chip tone="warning">Candidate</Chip> : "None"}
               </DataRow>
             </dl>
-            <div className="mt-4 border-t border-line pt-4">
+            <div className="mt-5 border-t border-[var(--line)] pt-5">
               <p className="label">Narrative</p>
-              <p className="text-pretty text-sm leading-relaxed text-ink">{incident.narrative}</p>
+              <p className="text-pretty text-sm leading-relaxed text-white">{incident.narrative}</p>
             </div>
-          </Card>
+          </Panel>
 
-          <Card title="Harms" description="Impact recorded at submission">
+          <Panel title="Harms" description="Impact recorded at submission">
             {incident.harms.length === 0 ? (
-              <p className="text-sm text-faint">No harms recorded.</p>
+              <p className="data-row text-[#999999]">No harms recorded.</p>
             ) : (
               <ul className="grid gap-3 sm:grid-cols-2">
                 {incident.harms.map((harm) => (
-                  <li key={harm.id} className="rounded-[var(--radius-md)] border border-line bg-sunken/40 px-4 py-3">
-                    <p className="text-sm font-medium text-ink">{labelFor(HARM_CATEGORIES, harm.harmCategory)}</p>
-                    <p className="mt-1 text-xs text-faint">
+                  <li key={harm.id} className="border border-[var(--line)] bg-[#0a0a0a] p-4">
+                    <p className="font-display text-[15px] font-medium text-white">{labelFor(HARM_CATEGORIES, harm.harmCategory)}</p>
+                    <p className="data-row mt-2">
                       {harm.harmType} · {labelFor(DURATION_CHOICES, harm.duration)} · {harm.severityScore}/5
                     </p>
-                    {harm.elaboration ? <p className="mt-2 text-xs text-muted">{harm.elaboration}</p> : null}
+                    {harm.elaboration ? <p className="data-row mt-2 text-[#999999]">{harm.elaboration}</p> : null}
                   </li>
                 ))}
               </ul>
             )}
-          </Card>
+          </Panel>
 
-          <Card title="Timeline" description="Append-only history, including internal events">
+          <Panel title="Timeline" description="Append-only history, including internal events" bodyClassName="px-0 py-0">
             <ol>
               {incident.events.map((event) => (
-                <li key={event.id} className="flex gap-3 border-b border-line py-2.5 last:border-0">
-                  <span className="numeric w-32 shrink-0 text-xs text-faint">{formatDateTime(event.createdAt)}</span>
-                  <div>
-                    <p className="text-sm text-ink">
-                      {eventLabels[event.eventType] ?? event.eventType.replaceAll("_", " ")}
-                    </p>
-                    {event.reason ? <p className="mt-0.5 text-xs text-muted">{event.reason}</p> : null}
+                <li key={event.id} className="flex flex-wrap gap-4 border-b border-[var(--line)] px-5 py-3 last:border-0">
+                  <span className="data-row w-40 shrink-0 text-[#999999]">{formatDateTime(event.createdAt)}</span>
+                  <div className="min-w-0 flex-1">
+                    <p className="data-row text-white">{eventLabels[event.eventType] ?? event.eventType.replaceAll("_", " ")}</p>
+                    {event.reason ? <p className="data-row mt-1 text-[#999999]">{event.reason}</p> : null}
                     {event.fromValue || event.toValue ? (
-                      <p className="mt-0.5 text-xs text-faint">
+                      <p className="data-row mt-1 text-[#999999]">
                         {event.fromValue ?? "—"}
                         <ArrowRight className="mx-1 inline h-3 w-3" aria-hidden="true" />
                         {event.toValue ?? "—"}
                       </p>
                     ) : null}
-                    <p className="mt-0.5 text-[0.65rem] uppercase tracking-wide text-faint">{event.visibility}</p>
+                    <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.1em] text-[#999999]">{event.visibility}</p>
                   </div>
                 </li>
               ))}
             </ol>
-          </Card>
+          </Panel>
 
-          <Card title="Notes" description="Internal and reporter-visible context">
+          <Panel title="Notes" description="Internal and reporter-visible context">
             {incident.notes.length === 0 ? (
-              <p className="mb-4 text-sm text-faint">No notes yet.</p>
+              <p className="data-row mb-5 text-[#999999]">No notes yet.</p>
             ) : (
               <ul className="mb-5 space-y-3">
                 {incident.notes.map((note) => (
-                  <li key={note.id} className="rounded-[var(--radius-md)] border border-line px-4 py-3">
+                  <li key={note.id} className="border border-[var(--line)] bg-[#0a0a0a] p-4">
                     <div className="flex flex-wrap justify-between gap-2">
-                      <p className="text-xs font-medium text-ink">
-                        {note.authorUser?.name ?? note.authorReporter?.alias ?? "Unknown"}
-                      </p>
-                      <p className="text-xs text-faint">{formatDateTime(note.createdAt)}</p>
+                      <p className="data-row text-white">{note.authorUser?.name ?? note.authorReporter?.alias ?? "Unknown"}</p>
+                      <p className="data-row text-[#999999]">{formatDateTime(note.createdAt)}</p>
                     </div>
-                    <p className="mt-2 text-sm text-muted">{note.body}</p>
-                    <p className="mt-1 text-[0.65rem] uppercase tracking-wide text-faint">{note.visibility}</p>
+                    <p className="data-row mt-3 text-[#999999]">{note.body}</p>
+                    <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.1em] text-[#999999]">{note.visibility}</p>
                   </li>
                 ))}
               </ul>
             )}
-            <div className="border-t border-line pt-4">
+            <div className="border-t border-[var(--line)] pt-5">
               <AddNoteForm
                 incidentId={incident.id}
                 referenceCode={incident.referenceCode}
@@ -261,66 +321,69 @@ export default async function AdminIncidentPage({ params }: { params: Promise<{ 
                 label="Add internal note"
               />
             </div>
-          </Card>
+          </Panel>
         </div>
 
         <div className="space-y-5">
-          <Card title="Reporter identity" description="Pseudonymous by default">
-            <dl>
-              <DataRow label="Alias">
-                <span className="numeric inline-flex items-center gap-1.5 font-medium">
-                  <Fingerprint size={14} className="text-brand" aria-hidden="true" />
-                  {incident.reporter?.alias ?? "Unlinked"}
-                </span>
-              </DataRow>
-              <DataRow label="Public ID">
-                <span className="numeric block max-w-52 truncate text-xs" title={incident.reporter?.publicId}>
+          <Panel title="Reporter identity" description="Pseudonymous by default" action={<Fingerprint size={18} className="text-[#52a8ff]" aria-hidden="true" />}>
+            <div className="mb-5 grid gap-px border border-[var(--line)] bg-[var(--line)] sm:grid-cols-2">
+              <div className="bg-[#0a0a0a] p-4">
+                <p className="label">Alias</p>
+                <p className="data-row mt-2 break-all text-white">{incident.reporter?.alias ?? "Unlinked"}</p>
+              </div>
+              <div className="bg-[#0a0a0a] p-4">
+                <p className="label">Public ID</p>
+                <p className="data-row mt-2 break-all text-white" title={incident.reporter?.publicId}>
                   {incident.reporter?.publicId ?? "—"}
-                </span>
-              </DataRow>
+                </p>
+              </div>
+            </div>
+            <dl>
               <DataRow label="Kind">{incident.reporter?.kind ?? "Unknown"}</DataRow>
               <DataRow label="Linkage consent">
-                {incident.reporter?.consentForLinkage ? <ToneBadge tone="success">Granted</ToneBadge> : <ToneBadge tone="neutral">Not granted</ToneBadge>}
+                <Chip tone={incident.reporter?.consentForLinkage ? "success" : "neutral"}>
+                  {incident.reporter?.consentForLinkage ? "Granted" : "Not granted"}
+                </Chip>
               </DataRow>
               <DataRow label="Email">
                 {email ? (
                   <span className="break-all">{email}</span>
                 ) : (
-                  <span className="flex items-center gap-1.5 text-xs text-faint">
+                  <span className="flex items-center gap-2 text-[#999999]">
                     <ShieldCheck size={13} aria-hidden="true" />
                     Hidden — {canShowEmail ? "concealment active" : "admin role required"}
                   </span>
                 )}
               </DataRow>
             </dl>
-            <p className="mt-3 border-t border-line pt-3 text-[0.7rem] leading-relaxed text-faint">
+            <p className="data-row mt-4 border-t border-[var(--line)] pt-4 leading-relaxed">
               Email is shown only to administrators while concealment is inactive. Aliases and public IDs are stable
               pseudonyms, not contact details.
             </p>
-          </Card>
+          </Panel>
 
-          <Card title="Concealment decisions" description="Full decision history, newest first">
+          <Panel title="Concealment decisions" description="Full decision history, newest first">
             {incident.decisions.filter((decision) => decision.decisionType === "CONCEALMENT").length === 0 ? (
-              <p className="text-sm text-faint">No concealment decisions recorded.</p>
+              <p className="data-row text-[#999999]">No concealment decisions recorded.</p>
             ) : (
               <ul className="space-y-2">
                 {incident.decisions
                   .filter((decision) => decision.decisionType === "CONCEALMENT")
                   .map((decision) => (
-                    <li key={decision.id} className="rounded-[var(--radius-md)] border border-line px-3 py-2.5">
+                    <li key={decision.id} className="border border-[var(--line)] bg-[#0a0a0a] p-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-sm font-medium text-ink">{decision.decision}</span>
-                        <span className="text-xs text-faint">{formatDateTime(decision.decidedAt)}</span>
+                        <span className="data-row text-white">{decision.decision}</span>
+                        <span className="data-row text-[#999999]">{formatDateTime(decision.decidedAt)}</span>
                       </div>
-                      {decision.rationale ? <p className="mt-1 text-xs text-muted">{decision.rationale}</p> : null}
-                      <p className="mt-1 text-[0.65rem] text-faint">
+                      {decision.rationale ? <p className="data-row mt-2 text-[#999999]">{decision.rationale}</p> : null}
+                      <p className="data-row mt-2 text-[10px]">
                         {decision.decidedBy?.name ?? "System"} · {decision.isActive ? "active" : "superseded"}
                       </p>
                     </li>
                   ))}
               </ul>
             )}
-            <div className="mt-4 flex flex-wrap gap-1.5 border-t border-line pt-4">
+            <div className="mt-5 flex flex-wrap gap-1.5 border-t border-[var(--line)] pt-5">
               {incident.concealmentStatus === "REQUESTED" ? (
                 <>
                   <ConcealmentDecisionForm incidentId={incident.id} referenceCode={incident.referenceCode} decision="GRANTED" label="Approve" />
@@ -330,128 +393,118 @@ export default async function AdminIncidentPage({ params }: { params: Promise<{ 
               {incident.concealmentStatus === "GRANTED" ? (
                 <ConcealmentDecisionForm incidentId={incident.id} referenceCode={incident.referenceCode} decision="REVOKED" label="Revoke" />
               ) : null}
-              {(incident.concealmentStatus === "DENIED" || incident.concealmentStatus === "REVOKED") ? (
+              {incident.concealmentStatus === "DENIED" || incident.concealmentStatus === "REVOKED" ? (
                 <ConcealmentDecisionForm incidentId={incident.id} referenceCode={incident.referenceCode} decision="GRANTED" label="Grant concealment" />
               ) : null}
             </div>
-          </Card>
+          </Panel>
 
-          <Card title="Review controls" description="Human decisions only">
-            <div className="space-y-4">
+          <Panel title="Review controls" description="Human decisions only">
+            <div className="space-y-5">
               <div>
                 <p className="label">Incident status</p>
-                <StatusForm incidentId={incident.id} referenceCode={incident.referenceCode} current={incident.status} options={statusOptions} />
+                <div className="mt-2"><StatusForm incidentId={incident.id} referenceCode={incident.referenceCode} current={incident.status} options={statusOptions} /></div>
               </div>
               <div>
                 <p className="label">Triage state</p>
-                <ModerationForm
-                  incidentId={incident.id}
-                  referenceCode={incident.referenceCode}
-                  current={incident.moderationStatus}
-                  options={moderationOptions}
-                />
+                <div className="mt-2">
+                  <ModerationForm incidentId={incident.id} referenceCode={incident.referenceCode} current={incident.moderationStatus} options={moderationOptions} />
+                </div>
               </div>
               <div>
                 <p className="label">Assignee</p>
-                <AssignmentForm
-                  incidentId={incident.id}
-                  referenceCode={incident.referenceCode}
-                  current={incident.assignedToId}
-                  reviewers={reviewers}
-                />
+                <div className="mt-2">
+                  <AssignmentForm incidentId={incident.id} referenceCode={incident.referenceCode} current={incident.assignedToId} reviewers={reviewers} />
+                </div>
               </div>
-              <div className="border-t border-line pt-4">
+              <div className="border-t border-[var(--line)] pt-5">
                 <RequestCourtRunForm incidentId={incident.id} referenceCode={incident.referenceCode} />
               </div>
             </div>
-          </Card>
+          </Panel>
 
-          <Card title="Case links" description="Correlations are pseudonymous">
+          <Panel title="Case links" description="Correlations are pseudonymous">
             {incident.case ? (
-              <p className="mb-2 text-sm">
+              <p className="data-row mb-3">
                 Primary case:{" "}
-                <Link href="/admin/cases" className="numeric text-brand hover:underline">
-                  {incident.case.caseCode}
-                </Link>
+                <Link href="/admin/cases" className="text-[#52a8ff] hover:underline">{incident.case.caseCode}</Link>
               </p>
             ) : null}
             {incident.caseLinks.length === 0 ? (
-              <p className="text-sm text-faint">No case links.</p>
+              <p className="data-row text-[#999999]">No case links.</p>
             ) : (
-              <ul className="space-y-1.5">
+              <ul className="space-y-2">
                 {incident.caseLinks.map((link) => (
-                  <li key={link.id} className="flex items-center justify-between gap-2 text-sm">
-                    <Link href="/admin/cases" className="numeric text-brand hover:underline">
-                      {link.case.caseCode}
-                    </Link>
-                    <ToneBadge tone="neutral">{link.relation.replaceAll("_", " ")}</ToneBadge>
+                  <li key={link.id} className="flex items-center justify-between gap-2 border-b border-[var(--line)] pb-2 last:border-0">
+                    <Link href="/admin/cases" className="data-row text-[#52a8ff] hover:underline">{link.case.caseCode}</Link>
+                    <Chip tone="neutral">{link.relation.replaceAll("_", " ")}</Chip>
                   </li>
                 ))}
               </ul>
             )}
-          </Card>
+          </Panel>
 
-          <Card title="Flags" description="Review signals">
+          <Panel title="Flags" description="Review signals">
             {incident.flags.length === 0 ? (
-              <p className="mb-3 text-sm text-faint">No flags.</p>
+              <p className="data-row mb-3 text-[#999999]">No flags.</p>
             ) : (
               <ul className="mb-4 space-y-2">
                 {incident.flags.map((flag) => (
-                  <li key={flag.id} className="rounded-[var(--radius-md)] border border-line px-3 py-2.5">
+                  <li key={flag.id} className="border border-[var(--line)] bg-[#0a0a0a] p-3">
                     <div className="flex flex-wrap items-center gap-2">
-                      <FlagBadge type={flag.flagType} />
-                      <ToneBadge tone={flag.status === "OPEN" ? "warning" : "neutral"}>{flag.status.toLowerCase()}</ToneBadge>
+                      <Chip tone={flagConfig[flag.flagType].tone}>{flagConfig[flag.flagType].label}</Chip>
+                      <Chip tone={flag.status === "OPEN" ? "warning" : "neutral"}>{flag.status.toLowerCase()}</Chip>
                     </div>
-                    {flag.reason ? <p className="mt-1.5 text-xs text-muted">{flag.reason}</p> : null}
+                    {flag.reason ? <p className="data-row mt-2 text-[#999999]">{flag.reason}</p> : null}
                     {flag.status === "OPEN" || flag.status === "INVESTIGATING" ? (
-                      <div className="mt-2">
-                        <ResolveFlagForm flagId={flag.id} incidentId={incident.id} referenceCode={incident.referenceCode} />
-                      </div>
+                      <div className="mt-3"><ResolveFlagForm flagId={flag.id} incidentId={incident.id} referenceCode={incident.referenceCode} /></div>
                     ) : null}
                   </li>
                 ))}
               </ul>
             )}
-            <div className="border-t border-line pt-4">
+            <div className="border-t border-[var(--line)] pt-5">
               <AddFlagForm incidentId={incident.id} referenceCode={incident.referenceCode} />
             </div>
-          </Card>
+          </Panel>
 
-          <Card title="Agent runs" description="Advisory output only">
+          <Panel title="Agent runs" description="Advisory output only">
             {incident.agentRuns.length === 0 ? (
-              <EmptyState icon={Bot} title="No agent runs" description="Request a review to generate advisory verdicts." />
+              <div className="flex flex-col items-center gap-3 py-8 text-center">
+                <Bot size={20} strokeWidth={1.7} className="text-[#999999]" aria-hidden="true" />
+                <p className="data-row text-white">No agent runs</p>
+                <p className="data-row">Request a review to generate advisory verdicts.</p>
+              </div>
             ) : (
               <ul className="space-y-2">
                 {incident.agentRuns.map((run) => (
-                  <li key={run.id} className="rounded-[var(--radius-md)] border border-line px-3 py-2.5">
+                  <li key={run.id} className="border border-[var(--line)] bg-[#0a0a0a] p-3">
                     <div className="flex items-center justify-between gap-2">
-                      <Link href={`/admin/court/${run.id}`} className="numeric text-sm font-medium text-brand hover:underline">
-                        {run.id.slice(0, 12)}…
+                      <Link href={`/admin/court/${run.id}`} className="data-row text-[#52a8ff] hover:underline">
+                        {run.id.slice(0, 12)}
                       </Link>
-                      <ToneBadge tone={run.status === "COMPLETED" ? "success" : run.status === "FAILED" ? "danger" : "info"}>
-                        {run.status}
-                      </ToneBadge>
+                      <Chip tone={run.status === "COMPLETED" ? "success" : run.status === "FAILED" ? "danger" : "info"}>{run.status}</Chip>
                     </div>
-                    <p className="mt-1 text-xs text-faint">
+                    <p className="data-row mt-2 text-[10px]">
                       {formatDateTime(run.startedAt)} · {run._count.verdicts}/6 verdicts · human review {run.humanReview}
                     </p>
                   </li>
                 ))}
               </ul>
             )}
-            <Link href="/admin/court" className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-brand hover:underline">
-              <Scale size={13} /> Open agent court
+            <Link href="/admin/court" className="mt-5 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.1em] text-[#52a8ff] hover:underline">
+              <Scale size={13} aria-hidden="true" /> Open agent court
             </Link>
-          </Card>
+          </Panel>
 
-          <Card title="Classification" description="Filtered view">
+          <Panel title="Classification" description="Filtered view">
             <Link
               href={`/incidents?classification=${encodeURIComponent(incident.classification)}`}
-              className="inline-flex items-center gap-1.5 text-sm text-brand hover:underline"
+              className="inline-flex items-center gap-2 text-sm text-[#52a8ff] hover:underline"
             >
-              <UserRound size={14} /> See similar in my scope <ArrowUpRight size={13} />
+              <UserRound size={14} aria-hidden="true" /> See similar in my scope <ArrowUpRight size={13} aria-hidden="true" />
             </Link>
-          </Card>
+          </Panel>
         </div>
       </div>
     </>

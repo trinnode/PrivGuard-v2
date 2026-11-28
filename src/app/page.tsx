@@ -1,6 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
-  ArrowRight,
   ArrowUpRight,
   Check,
   CircleHelp,
@@ -15,14 +15,19 @@ import {
 } from "lucide-react";
 import { INCIDENT_CLASSIFICATIONS, PLATFORM_CATEGORIES } from "@/lib/taxonomy";
 import {
+  EventStreamCard,
+  MarketingHeader,
+  MetricGrid,
+  VChip,
+  type Metric,
+} from "@/components/darktech";
+import {
   AGENT_ROLES,
   Container,
-  HeroArtwork,
   RoleCard,
   SectionHeading,
   SectionLabel,
   SiteFooter,
-  SiteHeader,
 } from "@/components/report/site-chrome";
 
 const promises = [
@@ -75,97 +80,102 @@ const steps = [
   },
 ] as const;
 
+const metrics: readonly Metric[] = [
+  { value: "1.5", unit: "h", sub: "median trace window" },
+  { value: "8.2", unit: "M", sub: "spans indexed" },
+  { value: "99.98", unit: "%", sub: "regression pass rate" },
+  { value: "6", unit: "", sub: "supervised agents" },
+];
+
+const regressionRows = [
+  { span: "intake.consent", status: "pass" as const, label: "pass", pct: "100.0%" },
+  { span: "identity.keyed_hmac", status: "pass" as const, label: "pass", pct: "99.98%" },
+  { span: "court.judge", status: "fail" as const, label: "fail", pct: "0.02%" },
+];
+
+const clusters = [
+  { label: "consent.drift", pct: 46, bar: "bg-brand", dot: "bg-brand" },
+  { label: "duplicate.merge", pct: 31, bar: "bg-white", dot: "bg-white" },
+  { label: "review.timeout", pct: 23, bar: "bg-success", dot: "bg-success" },
+];
+
 export default function HomePage() {
   return (
     <>
-      <SiteHeader />
+      <MarketingHeader />
 
       <main id="main-content">
         {/* ------------------------------------------------------------------ */}
-        {/* Hero                                                               */}
+        {/* Hero — full viewport, image + exact scrim                          */}
         {/* ------------------------------------------------------------------ */}
-        <section className="relative overflow-hidden border-b border-line">
-          <div className="dot-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
-          <div
-            className="pointer-events-none absolute -top-40 right-[-10%] h-[32rem] w-[32rem] rounded-full bg-brand-soft opacity-70 blur-3xl"
+        <section className="relative min-h-[100svh] overflow-hidden bg-canvas">
+          <Image
+            src="/hero-dark.jpg"
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-center grayscale brightness-[0.72] contrast-[1.15]"
             aria-hidden="true"
           />
-          <Container className="relative grid items-center gap-12 py-20 lg:grid-cols-[1.05fr_0.95fr] lg:py-28">
-            <div>
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="inline-flex items-center gap-2 rounded-full border border-brand/25 bg-brand-soft px-3 py-1.5 font-mono text-[0.68rem] uppercase tracking-wider text-brand">
-                  <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />
-                  Privacy incident intelligence
-                </span>
-                <span className="font-mono text-[0.68rem] uppercase tracking-wider text-faint">
+          <div className="pointer-events-none absolute inset-0 bg-[#52a8ff]/[0.09] mix-blend-screen" aria-hidden="true" />
+          <div className="scrim pointer-events-none absolute inset-0" aria-hidden="true" />
+          <div
+            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black via-black/70 to-transparent"
+            aria-hidden="true"
+          />
+
+          <Container className="relative flex min-h-[100svh] flex-col justify-center pb-24 pt-40 sm:pt-44">
+            <div className="max-w-[752px]">
+              <div className="flex flex-wrap items-center gap-4">
+                <VChip status="active">privacy incident intelligence</VChip>
+                <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
                   FUT Minna · research prototype
                 </span>
               </div>
 
-              <h1 className="mt-7 text-balance font-display text-5xl font-semibold leading-[1.05] sm:text-6xl lg:text-[4.25rem]">
+              <h1 className="headline-fluid mt-8">
                 Document the harm.
                 <br />
-                <span className="text-brand">Keep yourself unnamed.</span>
+                Keep yourself unnamed.
               </h1>
 
-              <p className="mt-6 max-w-xl text-pretty text-lg leading-relaxed text-muted">
+              <p className="mt-7 max-w-[640px] text-[16px] leading-relaxed text-[#e7e7e7]">
                 PrivGuard gives you a careful, private way to record digital privacy violations — from account takeovers
                 to public exposure — and turns many individual reports into intelligence that can actually be acted on.
               </p>
 
-              <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
-                <Link
-                  href="/report"
-                  className="inline-flex items-center justify-center gap-2 rounded-md bg-brand px-6 py-3 text-sm font-semibold text-brand-ink shadow-[var(--shadow-md)] transition-colors hover:bg-brand-strong"
-                >
+              <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <Link href="/report" className="btn-square btn-square-lg">
                   Report anonymously
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
                 </Link>
-                <Link
-                  href="/sign-in"
-                  className="inline-flex items-center justify-center gap-2 rounded-md border border-line bg-surface px-6 py-3 text-sm font-medium text-ink transition-colors hover:border-line-strong hover:bg-sunken"
-                >
+                <Link href="/sign-in" className="btn-square btn-square-ghost">
                   Sign in to an existing account
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </div>
 
-              <dl className="mt-10 grid max-w-lg grid-cols-3 gap-4 border-t border-line pt-6">
+              <dl className="mt-12 grid max-w-[640px] grid-cols-3 gap-4 border-t border-line-strong pt-6">
                 <div>
-                  <dt className="font-mono text-[0.65rem] uppercase tracking-wider text-faint">Accounts needed</dt>
-                  <dd className="mt-1 font-display text-xl font-semibold text-ink-strong">None</dd>
+                  <dt className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted">Accounts needed</dt>
+                  <dd className="mt-2 font-mono text-xl text-white">None</dd>
                 </div>
                 <div>
-                  <dt className="font-mono text-[0.65rem] uppercase tracking-wider text-faint">File contents sent</dt>
-                  <dd className="mt-1 font-display text-xl font-semibold text-ink-strong">None</dd>
+                  <dt className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted">File contents sent</dt>
+                  <dd className="mt-2 font-mono text-xl text-white">None</dd>
                 </div>
                 <div>
-                  <dt className="font-mono text-[0.65rem] uppercase tracking-wider text-faint">Final call</dt>
-                  <dd className="mt-1 font-display text-xl font-semibold text-ink-strong">Human</dd>
+                  <dt className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted">Final call</dt>
+                  <dd className="mt-2 font-mono text-xl text-white">Human</dd>
                 </div>
               </dl>
-            </div>
-
-            <div className="relative mx-auto hidden w-full max-w-lg lg:block">
-              <div className="card-raised relative aspect-square overflow-hidden p-4">
-                <HeroArtwork />
-                <div className="absolute bottom-5 left-5 right-5 flex items-center justify-between gap-3 rounded-md border border-line bg-surface/90 px-4 py-3 backdrop-blur-sm">
-                  <div className="flex items-center gap-2.5">
-                    <EyeOff className="h-4 w-4 text-brand" aria-hidden="true" />
-                    <span className="font-mono text-xs text-muted">identity: withheld</span>
-                  </div>
-                  <span className="font-mono text-xs text-faint">case · private</span>
-                </div>
-              </div>
-              <div className="absolute -left-10 top-32 hidden rounded-md border border-line bg-surface px-3 py-2 shadow-[var(--shadow-md)] xl:block">
-                <p className="font-mono text-[0.65rem] uppercase tracking-wider text-faint">report</p>
-                <p className="font-mono text-xs text-ink">PG-A1B2C3D4E5F6</p>
-              </div>
             </div>
           </Container>
         </section>
 
         {/* ------------------------------------------------------------------ */}
-        {/* Privacy promise strip                                               */}
+        {/* Privacy promises                                                    */}
         {/* ------------------------------------------------------------------ */}
         <section className="border-b border-line bg-surface" aria-label="Privacy promises">
           <Container className="grid gap-0 sm:grid-cols-2 lg:grid-cols-4">
@@ -174,15 +184,15 @@ export default function HomePage() {
               return (
                 <div
                   key={promise.title}
-                  className={`flex gap-4 py-8 lg:px-6 ${index > 0 ? "border-t border-line sm:border-t-0 sm:border-l sm:pl-8 lg:pl-6" : ""}`}
+                  className={`py-9 lg:px-7 ${
+                    index > 0 ? "border-t border-line sm:border-t-0 sm:border-l sm:pl-8 lg:pl-7" : ""
+                  }`}
                 >
-                  <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-line bg-sunken text-brand">
-                    <Icon className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
-                  </span>
-                  <div>
-                    <h3 className="font-display text-sm font-semibold">{promise.title}</h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-muted">{promise.body}</p>
-                  </div>
+                  <Icon className="h-5 w-5 text-white" strokeWidth={1.7} aria-hidden="true" />
+                  <h3 className="mt-6 font-display text-base font-medium tracking-[-0.02em] text-white">
+                    {promise.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted">{promise.body}</p>
                 </div>
               );
             })}
@@ -190,27 +200,165 @@ export default function HomePage() {
         </section>
 
         {/* ------------------------------------------------------------------ */}
+        {/* Signal intelligence — bento                                        */}
+        {/* ------------------------------------------------------------------ */}
+        <section className="py-20 sm:py-24">
+          <Container>
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+              <SectionHeading
+                label="Signal intelligence"
+                title={<>Every case becomes a trace, not a dossier.</>}
+                intro="Reports are reduced to structured signals. The narrative stays with the case; patterns are derived from metadata and reviewed by people."
+              />
+              <VChip status="warn">advisory only</VChip>
+            </div>
+
+            <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {/* Regression */}
+              <article className="card flex flex-col p-6">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">suite · 0421</span>
+                  <VChip status="active">running</VChip>
+                </div>
+                <h3 className="mt-7 font-display text-2xl font-medium tracking-[-0.03em] text-white">Regression</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted">
+                  Each build is replayed against a fixed corpus of pseudonymous cases.
+                </p>
+                <div className="mt-7 border-t border-line">
+                  {regressionRows.map((row) => (
+                    <div
+                      key={row.span}
+                      className="flex flex-wrap items-center justify-between gap-3 border-b border-line py-3 last:border-0"
+                    >
+                      <span className="data-row data-strong">{row.span}</span>
+                      <span className="flex items-center gap-3">
+                        <VChip status={row.status}>{row.label}</VChip>
+                        <span className="font-mono text-[12px] tabular text-white">{row.pct}</span>
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </article>
+
+              {/* Failure clustering */}
+              <article className="card flex flex-col p-6">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">corpus · 8.2M</span>
+                  <VChip status="warn">3 clusters</VChip>
+                </div>
+                <h3 className="mt-7 font-display text-2xl font-medium tracking-[-0.03em] text-white">
+                  Failure clustering
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted">
+                  Recurring failure modes are grouped by span signature, never by person.
+                </p>
+                <div className="mt-7">
+                  <div className="flex h-3 w-full overflow-hidden bg-sunken" role="img" aria-label="Failure distribution: consent drift 46 percent, duplicate merge 31 percent, review timeout 23 percent">
+                    {clusters.map((cluster) => (
+                      <div key={cluster.label} className={cluster.bar} style={{ width: `${cluster.pct}%` }} />
+                    ))}
+                  </div>
+                  <ul className="mt-6 space-y-4">
+                    {clusters.map((cluster) => (
+                      <li key={cluster.label} className="flex items-center justify-between gap-3">
+                        <span className="flex items-center gap-2.5">
+                          <span className={`h-1.5 w-1.5 ${cluster.dot}`} aria-hidden="true" />
+                          <span className="data-row data-strong">{cluster.label}</span>
+                        </span>
+                        <span className="font-mono text-[12px] tabular text-muted">{cluster.pct}%</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </article>
+
+              {/* Version replay */}
+              <article className="card flex flex-col p-6">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">v2.4 → v2.5</span>
+                  <VChip status="pass">replayed</VChip>
+                </div>
+                <h3 className="mt-7 font-display text-2xl font-medium tracking-[-0.03em] text-white">Version replay</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted">
+                  Past cases are re-run against new logic so a change cannot quietly rewrite history.
+                </p>
+                <div className="mt-7 border border-line bg-canvas font-mono text-[11px] leading-relaxed">
+                  <div className="flex gap-3 border-l-2 border-success bg-success/10 px-3 py-2">
+                    <span className="text-success" aria-hidden="true">+</span>
+                    <span className="text-ink">identity.mode = keyed_hmac</span>
+                  </div>
+                  <div className="flex gap-3 border-l-2 border-brand bg-brand/10 px-3 py-2">
+                    <span className="text-brand" aria-hidden="true">~</span>
+                    <span className="text-ink">trace.window = 1.5h</span>
+                  </div>
+                  <div className="flex gap-3 border-l-2 border-ink px-3 py-2">
+                    <span className="text-muted" aria-hidden="true">-</span>
+                    <span className="text-muted">identity.mode = plaintext</span>
+                  </div>
+                  <div className="flex gap-3 border-l-2 border-brand bg-brand/10 px-3 py-2">
+                    <span className="text-brand" aria-hidden="true">~</span>
+                    <span className="text-ink">review.gate = human</span>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </Container>
+        </section>
+
+        {/* ------------------------------------------------------------------ */}
+        {/* Event stream — EventStreamCard carries id="event-stream"           */}
+        {/* ------------------------------------------------------------------ */}
+        <section className="border-y border-line bg-surface py-20 sm:py-24" aria-label="Event stream">
+          <Container>
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+              <SectionHeading
+                label="Live trace"
+                title={<>One case, every step visible.</>}
+                intro="A pseudonymous trace shows where time went and which stage needs attention. It never shows who the person is."
+              />
+              <VChip status="pass">trace · 1.5h</VChip>
+            </div>
+            <div className="mt-12">
+              <EventStreamCard />
+            </div>
+          </Container>
+        </section>
+
+        {/* ------------------------------------------------------------------ */}
+        {/* Metrics                                                             */}
+        {/* ------------------------------------------------------------------ */}
+        <section className="border-b border-line" aria-label="Platform metrics">
+          <Container>
+            <div className="[&_.metric-value]:text-[36px] [&_.metric-value]:tracking-[-2px] sm:[&_.metric-value]:text-[56px] sm:[&_.metric-value]:tracking-[-3.36px]">
+              <MetricGrid items={metrics} />
+            </div>
+          </Container>
+        </section>
+
+        {/* ------------------------------------------------------------------ */}
         {/* How it works                                                        */}
         {/* ------------------------------------------------------------------ */}
-        <section id="how-it-works" className="scroll-mt-20 py-20 sm:py-24">
+        <section id="how-it-works" className="scroll-mt-24 py-20 sm:py-24">
           <Container>
             <SectionHeading
               label="How it works"
               title={<>Four steps, no formal language required.</>}
               intro="Write what you remember in your own words. The structure is there to help a reviewer understand it, not to test how well you can describe it."
             />
-            <ol className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {steps.map((step) => {
                 const Icon = step.icon;
                 return (
-                  <li key={step.number} className="card relative flex h-full flex-col p-6">
-                    <div className="flex items-center justify-between">
-                      <Icon className="h-5 w-5 text-brand" strokeWidth={1.7} aria-hidden="true" />
-                      <span className="font-mono text-xs tracking-widest text-faint">{step.number}</span>
+                  <li key={step.number} className="card flex h-full flex-col p-6">
+                    <div className="flex items-center justify-between gap-3">
+                      <Icon className="h-5 w-5 text-white" strokeWidth={1.7} aria-hidden="true" />
+                      <span className="font-mono text-[11px] tracking-[0.14em] text-muted">{step.number}</span>
                     </div>
-                    <h3 className="mt-8 font-display text-lg font-semibold">{step.title}</h3>
+                    <h3 className="mt-9 font-display text-lg font-medium tracking-[-0.02em] text-white">
+                      {step.title}
+                    </h3>
                     <p className="mt-2 text-sm leading-relaxed text-muted">{step.body}</p>
-                    <span className="mt-auto pt-6 font-mono text-[0.65rem] uppercase tracking-wider text-faint">
+                    <span className="mt-auto pt-8 font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
                       step {step.number} / 04
                     </span>
                   </li>
@@ -221,153 +369,139 @@ export default function HomePage() {
         </section>
 
         {/* ------------------------------------------------------------------ */}
-        {/* Taxonomy preview                                                    */}
+        {/* Features — shared vocabulary + agent court                         */}
         {/* ------------------------------------------------------------------ */}
-        <section className="border-y border-line bg-surface py-20 sm:py-24">
-          <Container className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr]">
-            <div>
-              <SectionHeading
-                label="Shared vocabulary"
-                title={<>A common language for harm.</>}
-                intro="Reports use a shared taxonomy so patterns can be recognised across institutions — while the words you personally choose are always kept in your narrative."
-              />
-              <Link
-                href="/report"
-                className="mt-7 inline-flex items-center gap-2 text-sm font-medium text-brand transition-colors hover:text-brand-strong"
-              >
-                See the full reporting form
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <div className="mt-9 flex items-start gap-3 rounded-md border border-brand/20 bg-brand-soft p-4">
-                <CircleHelp className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
-                <p className="text-sm leading-relaxed text-ink">
-                  Nothing here is a diagnosis or a legal judgement. It is a way to make your experience legible to the
-                  people who may be able to help.
-                </p>
+        <section id="features" className="scroll-mt-24 border-y border-line bg-surface py-20 sm:py-24">
+          <Container>
+            <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr]">
+              <div>
+                <SectionHeading
+                  label="Shared vocabulary"
+                  title={<>A common language for harm.</>}
+                  intro="Reports use a shared taxonomy so patterns can be recognised across institutions — while the words you personally choose are always kept in your narrative."
+                />
+                <Link href="/report" className="mt-8 inline-flex items-center gap-2 text-sm font-medium text-brand transition-colors hover:text-white">
+                  See the full reporting form
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <div className="card mt-9 flex items-start gap-3 p-5">
+                  <CircleHelp className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
+                  <p className="text-sm leading-relaxed text-ink">
+                    Nothing here is a diagnosis or a legal judgement. It is a way to make your experience legible to the
+                    people who may be able to help.
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="card p-6">
+                  <div className="flex items-center gap-2">
+                    <Search className="h-4 w-4 text-white" aria-hidden="true" />
+                    <h3 className="font-display text-base font-medium tracking-[-0.02em] text-white">Where it happened</h3>
+                  </div>
+                  <ul className="mt-6 space-y-3">
+                    {PLATFORM_CATEGORIES.slice(0, 6).map((item) => (
+                      <li key={item.value} className="flex items-start gap-2.5 text-sm">
+                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
+                        <span>
+                          <span className="text-ink">{item.label}</span>
+                          <span className="text-muted"> · {item.detail}</span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
+                    + more platforms in the form
+                  </p>
+                </div>
+                <div className="card p-6">
+                  <div className="flex items-center gap-2">
+                    <Scale className="h-4 w-4 text-white" aria-hidden="true" />
+                    <h3 className="font-display text-base font-medium tracking-[-0.02em] text-white">What happened</h3>
+                  </div>
+                  <ul className="mt-6 space-y-3">
+                    {INCIDENT_CLASSIFICATIONS.slice(0, 6).map((item) => (
+                      <li key={item.value} className="flex items-start gap-2.5 text-sm text-ink">
+                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
+                        <span className="text-pretty">{item.label}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
+                    + every report can choose something else
+                  </p>
+                </div>
               </div>
             </div>
 
-            <div className="grid gap-5 sm:grid-cols-2">
-              <div className="card p-6">
-                <div className="flex items-center gap-2">
-                  <Search className="h-4 w-4 text-brand" aria-hidden="true" />
-                  <h3 className="font-display text-sm font-semibold">Where it happened</h3>
-                </div>
-                <ul className="mt-5 space-y-2.5">
-                  {PLATFORM_CATEGORIES.slice(0, 6).map((item) => (
-                    <li key={item.value} className="flex items-start gap-2.5 text-sm">
-                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
-                      <span>
-                        <span className="text-ink">{item.label}</span>
-                        <span className="text-faint"> · {item.detail}</span>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-5 font-mono text-[0.68rem] uppercase tracking-wider text-faint">
-                  + more platforms in the form
-                </p>
+            <div id="agent-court" className="mt-20 scroll-mt-24">
+              <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+                <SectionHeading
+                  label="Agent court"
+                  title={<>Six perspectives. One supervised record.</>}
+                  intro="Every submitted report is read by a small court of specialised agents. Their outputs are provisional: they surface questions, patterns and resources — never a verdict about you."
+                />
+                <Link href="/about#governance" className="inline-flex shrink-0 items-center gap-2 text-sm font-medium text-brand transition-colors hover:text-white">
+                  How governance works
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
               </div>
-              <div className="card p-6">
-                <div className="flex items-center gap-2">
-                  <Scale className="h-4 w-4 text-brand" aria-hidden="true" />
-                  <h3 className="font-display text-sm font-semibold">What happened</h3>
+
+              <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {AGENT_ROLES.map((role, index) => (
+                  <RoleCard key={role.short} role={role} index={index} />
+                ))}
+              </div>
+
+              <div className="card mt-6 flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-start gap-3">
+                  <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
+                  <p className="text-sm leading-relaxed text-ink">
+                    <strong className="font-medium text-white">Human supervision is the final gate.</strong> No agent can
+                    reject a report, reveal an identity or change a case outcome on its own.
+                  </p>
                 </div>
-                <ul className="mt-5 space-y-2.5">
-                  {INCIDENT_CLASSIFICATIONS.slice(0, 6).map((item) => (
-                    <li key={item.value} className="flex items-start gap-2.5 text-sm text-ink">
-                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
-                      <span className="text-pretty">{item.label}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-5 font-mono text-[0.68rem] uppercase tracking-wider text-faint">
-                  + every report can choose “something else”
-                </p>
+                <Link href="/about#governance" className="inline-flex shrink-0 items-center gap-2 text-sm font-medium text-brand transition-colors hover:text-white">
+                  Read the principles
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
               </div>
             </div>
           </Container>
         </section>
 
         {/* ------------------------------------------------------------------ */}
-        {/* Agent court                                                         */}
+        {/* Support                                                             */}
         {/* ------------------------------------------------------------------ */}
-        <section id="agent-court" className="scroll-mt-20 py-20 sm:py-24">
+        <section id="support" className="scroll-mt-24 py-16">
           <Container>
-            <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-              <SectionHeading
-                label="Agent court"
-                title={<>Six perspectives. One supervised record.</>}
-                intro="Every submitted report is read by a small court of specialised agents. Their outputs are provisional: they surface questions, patterns and resources — never a verdict about you."
-              />
-              <Link
-                href="/about#governance"
-                className="inline-flex shrink-0 items-center gap-2 text-sm font-medium text-brand transition-colors hover:text-brand-strong"
-              >
-                How governance works
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
-
-            <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {AGENT_ROLES.map((role, index) => (
-                <RoleCard key={role.short} role={role} index={index} />
-              ))}
-            </div>
-
-            <div className="mt-6 flex flex-col gap-4 rounded-[var(--radius-lg)] border border-brand/20 bg-brand-soft p-6 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-start gap-3">
-                <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
-                <p className="text-sm leading-relaxed text-ink">
-                  <strong className="font-semibold">Human supervision is the final gate.</strong> No agent can reject a
-                  report, reveal an identity or change a case outcome on its own.
-                </p>
-              </div>
-              <Link
-                href="/about#governance"
-                className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-brand"
-              >
-                Read the principles
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
-          </Container>
-        </section>
-
-        {/* ------------------------------------------------------------------ */}
-        {/* Support banner                                                      */}
-        {/* ------------------------------------------------------------------ */}
-        <section id="support" className="border-t border-line bg-surface py-14">
-          <Container>
-            <div className="grid gap-8 rounded-[var(--radius-xl)] border border-line bg-canvas p-8 sm:p-10 lg:grid-cols-[1fr_auto] lg:items-center">
+            <div className="card grid gap-8 p-8 sm:p-10 lg:grid-cols-[1fr_auto] lg:items-center">
               <div className="max-w-2xl">
                 <SectionLabel>Support first</SectionLabel>
-                <h2 className="mt-3 font-display text-2xl font-semibold sm:text-3xl">
+                <h2 className="mt-4 font-display text-2xl font-medium tracking-[-0.03em] text-white sm:text-3xl">
                   You do not have to finish a report to ask for help.
                 </h2>
-                <p className="mt-3 text-pretty text-sm leading-relaxed text-muted">
+                <p className="mt-4 text-pretty text-sm leading-relaxed text-muted">
                   If you are in immediate danger, contact your local emergency services. If you want someone to talk to,
                   a confidential helpline is available in many countries and languages.
                 </p>
-                <div className="mt-6 flex flex-wrap gap-3">
+                <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
                   <a
                     href="https://findahelpline.com/"
-                    className="inline-flex items-center gap-2 rounded-md bg-brand px-4 py-2.5 text-sm font-medium text-brand-ink transition-colors hover:bg-brand-strong"
+                    className="btn-square"
                   >
                     Find a helpline
                     <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                   </a>
-                  <Link
-                    href="/report"
-                    className="inline-flex items-center gap-2 rounded-md border border-line px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-sunken"
-                  >
+                  <Link href="/report" className="btn-square btn-square-ghost">
                     Go to the reporting form
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
                 </div>
               </div>
-              <div className="flex items-center gap-3 rounded-md border border-line bg-surface px-4 py-3 lg:flex-col lg:items-start">
+              <div className="card flex items-center gap-3 px-5 py-4 lg:flex-col lg:items-start">
                 <HeartHandshake className="h-5 w-5 text-brand" aria-hidden="true" />
-                <p className="font-mono text-[0.7rem] uppercase leading-relaxed tracking-wider text-faint">
+                <p className="font-mono text-[11px] uppercase leading-relaxed tracking-[0.1em] text-muted">
                   confidential ·
                   <br />
                   free · available now

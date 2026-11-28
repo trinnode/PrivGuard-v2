@@ -16,8 +16,10 @@ export interface WizardStepperProps {
 
 type StepState = "complete" | "current" | "upcoming";
 
+/* Square markers only. A completed step is a solid white square, the current
+ * step uses the permitted blue, and upcoming steps are hairline-outlined. */
 const stateClasses: Record<StepState, string> = {
-  complete: "border-brand bg-brand text-brand-ink",
+  complete: "border-ink-strong bg-ink-strong text-[#121212]",
   current: "border-brand bg-brand-soft text-brand",
   upcoming: "border-line bg-surface text-faint",
 };
@@ -51,14 +53,14 @@ export function WizardStepper({
             ? `Step ${clamped + 1} of ${total}: ${activeStep.label}`
             : "No steps"
         }
-        className="mb-4 flex items-center justify-between text-xs text-muted"
+        className="mb-4 flex items-center justify-between gap-3 font-mono text-xs uppercase text-muted"
       >
         <span>
           {total === 0
             ? "No steps"
             : `Step ${clamped + 1} of ${total}`}
         </span>
-        <span className="numeric">{progress}%</span>
+        <span className="tabular">{progress}%</span>
       </div>
       <ol className="flex flex-col gap-4 sm:flex-row sm:gap-3">
         {steps.map((step, index) => {
@@ -77,7 +79,7 @@ export function WizardStepper({
               <span
                 aria-hidden="true"
                 className={cn(
-                  "flex size-8 shrink-0 items-center justify-center rounded-full border text-xs font-semibold transition-colors duration-200",
+                  "flex size-8 shrink-0 items-center justify-center border font-mono text-xs font-semibold tabular transition-colors duration-200",
                   stateClasses[state],
                 )}
               >

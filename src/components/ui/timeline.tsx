@@ -4,14 +4,16 @@ import { CircleDot } from "lucide-react";
 import type { BadgeTone } from "./badge";
 import { cn } from "./cn";
 
+/* Status colour is limited to grayscale, #52a8ff blue and #62c073 green. The
+ * event title and date remain literal text so hue is never the only signal. */
 const toneClass: Record<BadgeTone, string> = {
   neutral: "text-muted",
   brand: "text-brand",
   accent: "text-accent",
-  success: "text-success",
-  warning: "text-warning",
-  danger: "text-danger",
-  info: "text-info",
+  success: "text-accent",
+  warning: "text-muted",
+  danger: "text-ink-strong",
+  info: "text-brand",
 };
 
 export interface TimelineEvent {
@@ -31,7 +33,7 @@ export interface TimelineProps {
   className?: string;
 }
 
-/** Vertical audit/history list with an icon and date for each event. */
+/** Vertical audit/history list with a square status marker and mono dates. */
 export function Timeline({ events, className }: TimelineProps) {
   return (
     <div className={cn("relative", className)}>
@@ -48,7 +50,7 @@ export function Timeline({ events, className }: TimelineProps) {
             <li key={event.id} className="relative flex gap-4">
               <span
                 className={cn(
-                  "relative z-10 flex size-8 shrink-0 items-center justify-center rounded-full border border-line bg-surface",
+                  "relative z-10 flex size-8 shrink-0 items-center justify-center border border-line bg-surface",
                   toneClass[tone],
                 )}
                 aria-hidden="true"
@@ -62,7 +64,7 @@ export function Timeline({ events, className }: TimelineProps) {
                   </p>
                   <time
                     dateTime={event.dateTime}
-                    className="numeric text-xs text-faint"
+                    className="font-mono text-[11px] tabular text-faint"
                   >
                     {event.date}
                   </time>

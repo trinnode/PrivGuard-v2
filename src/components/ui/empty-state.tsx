@@ -12,7 +12,7 @@ export interface EmptyStateProps extends ComponentProps<"div"> {
   action?: ReactNode;
 }
 
-/** Calm placeholder for zero-result lists and tables. */
+/** Calm square placeholder for zero-result lists and tables. */
 export function EmptyState({
   title,
   description,
@@ -24,13 +24,13 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center gap-3 rounded-[var(--radius-lg)] border border-dashed border-line bg-sunken/50 px-6 py-12 text-center",
+        "flex flex-col items-center justify-center gap-3 border border-dashed border-line bg-sunken/50 px-6 py-12 text-center",
         className,
       )}
       {...props}
     >
       <span
-        className="flex size-12 items-center justify-center rounded-full border border-line bg-surface text-muted"
+        className="flex size-12 items-center justify-center border border-line bg-surface text-muted"
         aria-hidden="true"
       >
         <Icon className="size-5" />

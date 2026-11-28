@@ -6,7 +6,7 @@ import { resolveReporter } from "@/lib/identity";
 import { rotatePseudonym, updatePrivacyPreferences } from "@/app/actions/identity";
 import { requireViewer } from "@/components/app/access";
 import { SubmitButton } from "@/components/app/submit-button";
-import { Card, DataRow, PageHeader, ToneBadge } from "@/components/app/ui";
+import { VChip } from "@/components/darktech";
 import { formatDate } from "@/components/app/format";
 
 export const metadata = { title: "Privacy settings" };
@@ -38,6 +38,68 @@ async function rotateAction(): Promise<void> {
   redirect("/settings/privacy?rotated=1");
 }
 
+function PageHead({
+  eyebrow,
+  title,
+  description,
+}: {
+  eyebrow?: string;
+  title: string;
+  description?: string;
+}) {
+  return (
+    <header className="mb-7 border-b border-[var(--line)] pb-7">
+      {eyebrow ? <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.18em] text-[#52a8ff]">{eyebrow}</p> : null}
+      <h1 className="font-display text-[clamp(30px,4vw,46px)] font-medium leading-[1.04] tracking-[-0.04em] text-white">
+        {title}
+      </h1>
+      {description ? <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#999999]">{description}</p> : null}
+    </header>
+  );
+}
+
+function Panel({
+  title,
+  description,
+  action,
+  children,
+  className = "",
+  bodyClassName = "",
+}: {
+  title?: string;
+  description?: string;
+  action?: React.ReactNode;
+  children: React.ReactNode;
+  className?: string;
+  bodyClassName?: string;
+}) {
+  return (
+    <section className={`card ${className}`}>
+      {title ? (
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--line)] px-5 py-4">
+          <div>
+            <h2 className="font-display text-[17px] font-medium tracking-[-0.03em] text-white">{title}</h2>
+            {description ? (
+              <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.12em] text-[#999999]">{description}</p>
+            ) : null}
+          </div>
+          {action ? <div className="shrink-0">{action}</div> : null}
+        </div>
+      ) : null}
+      <div className={`px-5 py-5 ${bodyClassName}`}>{children}</div>
+    </section>
+  );
+}
+
+function DataRow({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="grid gap-1 border-b border-[var(--line)] py-3 last:border-0 sm:grid-cols-[168px_1fr] sm:gap-4">
+      <dt className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#999999]">{label}</dt>
+      <dd className="data-row min-w-0 text-white">{children}</dd>
+    </div>
+  );
+}
+
 function ConsentRow({
   title,
   description,
@@ -52,13 +114,13 @@ function ConsentRow({
   hidden?: Record<string, string>;
 }) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line py-4 last:border-0">
+    <div className="flex flex-wrap items-start justify-between gap-5 border-b border-[var(--line)] py-5 last:border-0">
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          <p className="text-sm font-medium text-ink">{title}</p>
-          <ToneBadge tone={enabled ? "success" : "neutral"}>{enabled ? "Enabled" : "Off"}</ToneBadge>
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="font-display text-[15px] font-medium tracking-[-0.02em] text-white">{title}</p>
+          <VChip status={enabled ? "pass" : "neutral"}>{enabled ? "Enabled" : "Off"}</VChip>
         </div>
-        <p className="mt-1 max-w-xl text-xs leading-relaxed text-muted">{description}</p>
+        <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#999999]">{description}</p>
       </div>
       <form action={updateConsent}>
         <input type="hidden" name="field" value={field} />
@@ -66,7 +128,7 @@ function ConsentRow({
         {Object.entries(hidden).map(([name, value]) => (
           <input key={name} type="hidden" name={name} value={value} />
         ))}
-        <SubmitButton variant="secondary">{enabled ? "Disable" : "Enable"}</SubmitButton>
+        <SubmitButton variant="secondary" className="btn-square">{enabled ? "Disable" : "Enable"}</SubmitButton>
       </form>
     </div>
   );
@@ -91,105 +153,108 @@ export default async function PrivacySettingsPage({
 
   return (
     <>
-      <PageHeader
+      <PageHead
         eyebrow="Account"
         title="Privacy settings"
         description="Your reports are keyed to a pseudonym, not to your email address or a raw identifier. You control how that pseudonym is linked and when it is rotated."
       />
 
       {rotated ? (
-        <div className="mb-5 flex items-start gap-3 rounded-[var(--radius-lg)] border border-success/30 bg-success-soft px-4 py-3 text-sm text-success">
-          <CheckCircle2 size={17} className="mt-0.5 shrink-0" aria-hidden="true" />
-          <p>Your pseudonym has been rotated. The previous alias is retired and can no longer be used to access reports.</p>
+        <div className="mb-6 flex items-start gap-3 border border-[#62c073] bg-[#0a0a0a] px-4 py-4">
+          <CheckCircle2 size={17} className="mt-0.5 shrink-0 text-[#62c073]" aria-hidden="true" />
+          <p className="data-row text-white">
+            Your pseudonym has been rotated. The previous alias is retired and can no longer be used to access reports.
+          </p>
         </div>
       ) : null}
 
       <div className="grid gap-5 xl:grid-cols-3">
-        <Card
+        <Panel
           title="Your pseudonymous identity"
           description="This is how reports appear to reviewers"
           className="xl:col-span-2"
-          action={<Fingerprint size={18} className="text-brand" aria-hidden="true" />}
+          action={<Fingerprint size={18} className="text-[#52a8ff]" aria-hidden="true" />}
         >
-          <dl>
-            <DataRow label="Alias">
-              <span className="numeric font-semibold text-ink">{identity?.alias ?? "Not yet issued"}</span>
-            </DataRow>
-            <DataRow label="Public ID">
-              <span className="numeric block max-w-md break-all text-xs" title={identity?.publicId}>
+          <div className="mb-5 grid gap-px border border-[var(--line)] bg-[var(--line)] sm:grid-cols-2">
+            <div className="bg-[#0a0a0a] p-4">
+              <p className="label">Alias</p>
+              <p className="data-row mt-2 break-all text-white">{identity?.alias ?? "Not yet issued"}</p>
+            </div>
+            <div className="bg-[#0a0a0a] p-4">
+              <p className="label">Public ID</p>
+              <p className="data-row mt-2 break-all text-white" title={identity?.publicId}>
                 {identity?.publicId ?? "—"}
-              </span>
-            </DataRow>
+              </p>
+            </div>
+          </div>
+          <dl>
             <DataRow label="Identity kind">{identity?.kind ?? "—"}</DataRow>
             <DataRow label="Issued">{formatDate(identity?.createdAt)}</DataRow>
             <DataRow label="Last seen">{formatDate(identity?.lastSeenAt)}</DataRow>
             <DataRow label="Retired">
-              {identity?.retiredAt ? <span className="text-danger">{formatDate(identity.retiredAt)}</span> : "No"}
+              {identity?.retiredAt ? <span className="text-white">{formatDate(identity.retiredAt)}</span> : "No"}
             </DataRow>
           </dl>
-          <p className="mt-4 border-t border-line pt-4 text-xs leading-relaxed text-muted">
+          <p className="data-row mt-5 border-t border-[var(--line)] pt-5 leading-relaxed">
             Reviewers see this alias and public ID by default. Email is only ever shown to an administrator while
             concealment is inactive on the specific report.
           </p>
-        </Card>
+        </Panel>
 
-        <Card title="Data rights" description="What you can request" action={<LockKeyhole size={17} className="text-brand" aria-hidden="true" />}>
-          <ul className="space-y-3 text-sm text-muted">
-            <li>
-              <strong className="block text-ink">Access</strong>
-              Report reference codes and your pseudonym are visible in “My reports”.
-            </li>
-            <li>
-              <strong className="block text-ink">Correction</strong>
-              Add a note to the report to clarify or correct submitted context.
-            </li>
-            <li>
-              <strong className="block text-ink">Protection</strong>
-              Request concealment on a report; a human reviews the decision.
-            </li>
-            <li>
-              <strong className="block text-ink">Fresh start</strong>
-              Rotate your pseudonym to retire the current one.
-            </li>
+        <Panel title="Data rights" description="What you can request" action={<LockKeyhole size={17} className="text-[#52a8ff]" aria-hidden="true" />}>
+          <ul className="space-y-4">
+            {[
+              { label: "Access", body: "Report reference codes and your pseudonym are visible in “My reports”." },
+              { label: "Correction", body: "Add a note to the report to clarify or correct submitted context." },
+              { label: "Protection", body: "Request concealment on a report; a human reviews the decision." },
+              { label: "Fresh start", body: "Rotate your pseudonym to retire the current one." },
+            ].map((item) => (
+              <li key={item.label} className="border-b border-[var(--line)] pb-4 last:border-0">
+                <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-white">{item.label}</p>
+                <p className="data-row mt-1 text-[#999999]">{item.body}</p>
+              </li>
+            ))}
           </ul>
-        </Card>
+        </Panel>
       </div>
 
-      <Card title="Consent choices" description="Stored against your account and pseudonym" className="mt-5">
-        <ConsentRow
-          title="Research use of anonymised data"
-          description="Allow aggregate, non-identifying statistics from your reports to support platform research. Turn this off at any time."
-          field="researchConsent"
-          enabled={researchConsent}
-          hidden={{
-            consentGranted: researchConsent ? "false" : "true",
-            anonymizeRequested: anonymizeRequested ? "true" : "false",
-          }}
-        />
-        <ConsentRow
-          title="Link pseudonym to account"
-          description="Allow your pseudonymous reports to remain visible when you are signed in. Disabling limits future linkage; existing records are not rewritten."
-          field="identityLinkage"
-          enabled={Boolean(identity?.consentForLinkage)}
-        />
-        <ConsentRow
-          title="Request anonymisation"
-          description="Ask the platform to suppress optional identifying fields in future exports. This does not delete reports you are legally required to retain."
-          field="anonymizeRequested"
-          enabled={anonymizeRequested}
-          hidden={{
-            consentGranted: researchConsent ? "true" : "false",
-            anonymizeRequested: anonymizeRequested ? "false" : "true",
-          }}
-        />
-      </Card>
+      <Panel title="Consent choices" description="Stored against your account and pseudonym" className="mt-5" bodyClassName="px-0 py-0">
+        <div className="px-5">
+          <ConsentRow
+            title="Research use of anonymised data"
+            description="Allow aggregate, non-identifying statistics from your reports to support platform research. Turn this off at any time."
+            field="researchConsent"
+            enabled={researchConsent}
+            hidden={{
+              consentGranted: researchConsent ? "false" : "true",
+              anonymizeRequested: anonymizeRequested ? "true" : "false",
+            }}
+          />
+          <ConsentRow
+            title="Link pseudonym to account"
+            description="Allow your pseudonymous reports to remain visible when you are signed in. Disabling limits future linkage; existing records are not rewritten."
+            field="identityLinkage"
+            enabled={Boolean(identity?.consentForLinkage)}
+          />
+          <ConsentRow
+            title="Request anonymisation"
+            description="Ask the platform to suppress optional identifying fields in future exports. This does not delete reports you are legally required to retain."
+            field="anonymizeRequested"
+            enabled={anonymizeRequested}
+            hidden={{
+              consentGranted: researchConsent ? "true" : "false",
+              anonymizeRequested: anonymizeRequested ? "false" : "true",
+            }}
+          />
+        </div>
+      </Panel>
 
-      <Card title="Rotate pseudonym" description="A fresh alias with important consequences" className="mt-5">
-        <div className="mb-4 flex items-start gap-3 rounded-[var(--radius-md)] border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-danger">
-          <AlertTriangle size={17} className="mt-0.5 shrink-0" aria-hidden="true" />
+      <Panel title="Rotate pseudonym" description="A fresh alias with important consequences" className="mt-5">
+        <div className="mb-5 flex items-start gap-3 border border-[var(--line-strong)] bg-[#0a0a0a] px-4 py-4">
+          <AlertTriangle size={17} className="mt-0.5 shrink-0 text-white" aria-hidden="true" />
           <div>
-            <p className="font-semibold">This cannot be undone.</p>
-            <p className="mt-1 text-xs leading-relaxed">
+            <p className="data-row font-semibold text-white">This cannot be undone.</p>
+            <p className="data-row mt-2 leading-relaxed">
               Your current alias is permanently retired. Reports filed under it will no longer appear in “My reports”
               from this browser, because ownership follows the pseudonym. Save the reference codes of any reports you
               may need before rotating.
@@ -197,11 +262,11 @@ export default async function PrivacySettingsPage({
           </div>
         </div>
         <form action={rotateAction}>
-          <SubmitButton variant="danger">
+          <SubmitButton variant="danger" className="btn-square">
             <RotateCcw size={15} aria-hidden="true" /> Rotate my pseudonym
           </SubmitButton>
         </form>
-      </Card>
+      </Panel>
     </>
   );
 }

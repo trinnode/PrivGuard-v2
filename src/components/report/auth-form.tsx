@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, CircleAlert, Eye, EyeOff, LoaderCircle } from "lucide-react";
+import { ArrowUpRight, CircleAlert, Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { authClient } from "@/components/report/auth-client";
 
 export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
@@ -60,10 +60,10 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-8 space-y-5" noValidate>
+    <form onSubmit={handleSubmit} className="mt-9 space-y-6" noValidate>
       {error ? (
-        <div role="alert" className="flex gap-3 rounded-md border border-danger/25 bg-danger-soft p-3.5">
-          <CircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-danger" aria-hidden="true" />
+        <div role="alert" className="flex gap-3 border border-ink/25 bg-danger-soft p-4">
+          <CircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-ink" aria-hidden="true" />
           <p className="text-sm leading-relaxed text-ink">{error}</p>
         </div>
       ) : null}
@@ -112,7 +112,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
             Password
           </label>
           {!isSignUp ? (
-            <Link href="/track" className="text-xs text-brand transition-colors hover:text-brand-strong">
+            <Link href="/track" className="font-mono text-[11px] uppercase tracking-[0.08em] text-brand transition-colors hover:text-white">
               Lost access?
             </Link>
           ) : null}
@@ -132,7 +132,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
           <button
             type="button"
             onClick={() => setShowPassword((visible) => !visible)}
-            className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-faint transition-colors hover:text-ink"
+            className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
             aria-label={showPassword ? "Hide password" : "Show password"}
           >
             {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
@@ -143,11 +143,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
         ) : null}
       </div>
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-brand px-5 py-3 text-sm font-semibold text-brand-ink shadow-[var(--shadow-sm)] transition-colors hover:bg-brand-strong disabled:cursor-wait disabled:opacity-70"
-      >
+      <button type="submit" disabled={pending} className="btn-square w-full py-3">
         {pending ? (
           <>
             <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -156,14 +152,14 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
         ) : (
           <>
             {isSignUp ? "Create account" : "Sign in"}
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </>
         )}
       </button>
 
       <p className="text-center text-sm text-muted">
         {isSignUp ? "Already have an account? " : "New to PrivGuard? "}
-        <Link href={isSignUp ? "/sign-in" : "/sign-up"} className="font-medium text-brand hover:underline">
+        <Link href={isSignUp ? "/sign-in" : "/sign-up"} className="font-medium text-brand transition-colors hover:text-white">
           {isSignUp ? "Sign in" : "Create one"}
         </Link>
       </p>

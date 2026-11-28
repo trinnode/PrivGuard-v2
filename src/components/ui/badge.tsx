@@ -1,7 +1,5 @@
 import type { HTMLAttributes, ReactNode } from "react";
 
-import { toneClasses } from "@/lib/constants";
-
 import { cn } from "./cn";
 
 /** Mirrors the `Tone` union used by the shared configuration maps. */
@@ -13,6 +11,22 @@ export type BadgeTone =
   | "warning"
   | "danger"
   | "info";
+
+/*
+ * All badges are `.v-chip` pills: 100px radius, #1f1f1f surface, 12px Geist
+ * Mono uppercase text and a 6px status dot. Only four dot colours are used —
+ * pass #62c073, warn #999999, fail #ededed, active #52a8ff. The text label is
+ * always rendered alongside the dot so colour is never the only signal.
+ */
+const toneClass: Record<BadgeTone, string> = {
+  neutral: "v-chip",
+  brand: "v-chip v-chip--active",
+  accent: "v-chip v-chip--pass",
+  success: "v-chip v-chip--pass",
+  warning: "v-chip v-chip--warn",
+  danger: "v-chip v-chip--fail",
+  info: "v-chip v-chip--active",
+};
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   tone?: BadgeTone;
@@ -27,14 +41,8 @@ export function Badge({
   ...props
 }: BadgeProps) {
   return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium leading-5",
-        toneClasses[tone],
-        className,
-      )}
-      {...props}
-    >
+    <span className={cn(toneClass[tone], className)} {...props}>
+      <span className="chip-dot" aria-hidden="true" />
       {children}
     </span>
   );

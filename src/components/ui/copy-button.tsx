@@ -12,7 +12,7 @@ export interface CopyButtonProps {
   className?: string;
 }
 
-/** Small icon-only button that copies `value` and confirms inline. */
+/** Small square icon-only button that copies `value` and confirms inline. */
 export function CopyButton({
   value,
   label = "value",
@@ -46,12 +46,12 @@ export function CopyButton({
       aria-label={copied ? `Copied ${label}` : `Copy ${label}`}
       title={copied ? "Copied" : "Copy to clipboard"}
       className={cn(
-        "flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-faint transition-colors duration-150 hover:bg-brand-soft hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
+        "flex size-6 shrink-0 cursor-pointer items-center justify-center text-faint transition-colors duration-150 hover:bg-sunken hover:text-ink-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
         className,
       )}
     >
       {copied ? (
-        <Check className="size-3.5 text-success" aria-hidden="true" />
+        <Check className="size-3.5 text-ink-strong" aria-hidden="true" />
       ) : (
         <Copy className="size-3.5" aria-hidden="true" />
       )}

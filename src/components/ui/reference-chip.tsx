@@ -22,7 +22,7 @@ export function ReferenceChip({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-sm border border-line bg-sunken px-1.5 py-1 font-mono text-xs text-ink",
+        "inline-flex items-center gap-1 border border-line bg-sunken px-1.5 py-1 font-mono text-xs text-ink",
         className,
       )}
       {...props}

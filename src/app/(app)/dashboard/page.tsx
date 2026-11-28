@@ -2,7 +2,6 @@ import Link from "next/link";
 import {
   ArrowUpRight,
   FileText,
-  FolderOpen,
   Gavel,
   LifeBuoy,
   Plus,
@@ -13,6 +12,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { labelFor, INCIDENT_CLASSIFICATIONS, SEVERITY_LEVELS } from "@/lib/taxonomy";
 import { requireViewer, scopeFor } from "@/components/app/access";
+import { MetricGrid } from "@/components/darktech";
 import {
   CategoryBarChart,
   CategoryDonutChart,
@@ -23,7 +23,6 @@ import {
   Card,
   ConcealmentBadge,
   EmptyState,
-  KpiCard,
   PageHeader,
   SeverityBadge,
   StatusBadge,
@@ -40,7 +39,7 @@ const harmLabels: Record<string, string> = {
   other: "Other",
 };
 
-const chartPalette = ["var(--brand)", "var(--info)", "var(--warning)", "var(--danger)", "var(--accent)"];
+const chartPalette = ["#52a8ff", "#62c073", "#999999"];
 
 export default async function DashboardPage() {
   const viewer = await requireViewer();
@@ -102,7 +101,7 @@ export default async function DashboardPage() {
   const severity: CategoryPoint[] = SEVERITY_LEVELS.map((level, index) => ({
     label: level.label,
     count: severityRows.find((row) => row.severityRating === level.value)?._count._all ?? 0,
-    color: chartPalette[index % chartPalette.length] ?? "var(--brand)",
+    color: chartPalette[index % chartPalette.length] ?? "#52a8ff",
   }));
 
   const harms: CategoryPoint[] = harmRows
@@ -130,35 +129,28 @@ export default async function DashboardPage() {
         title={`Welcome back, ${viewer.name.split(" ")[0] ?? viewer.name}`}
         description="A private view of your reports, the harm they describe, and the support available."
         actions={
-          <Link
-            href="/incidents"
-            className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] bg-brand px-3.5 py-2 text-sm font-semibold text-brand-ink transition-colors hover:bg-brand-strong"
-          >
-            View reports <ArrowUpRight size={15} />
+          <Link href="/incidents" className="btn-square">
+            View reports <ArrowUpRight size={15} aria-hidden="true" />
           </Link>
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <KpiCard label="Total reports" value={formatCompact(total)} hint="In your scope" icon={FileText} />
-        <KpiCard label="Active cases" value={formatCompact(activeCases)} hint="Open or active" icon={FolderOpen} tone="info" />
-        <KpiCard
-          label="Concealment active"
-          value={formatCompact(concealed)}
-          hint="Identities protected"
-          icon={ShieldCheck}
-          tone="brand"
+      <section aria-label="Key metrics" className="mb-5">
+        <MetricGrid
+          items={[
+            { value: formatCompact(total), unit: "total", sub: "Reports in your scope" },
+            { value: formatCompact(activeCases), unit: "active", sub: "Open or active cases" },
+            { value: formatCompact(concealed), unit: "granted", sub: "Identities protected" },
+            {
+              value: formatCompact(openFlags),
+              unit: "open",
+              sub: viewer.isAdmin ? "Agent flags awaiting resolution" : "Flags on my reports awaiting resolution",
+            },
+          ]}
         />
-        <KpiCard
-          label={viewer.isAdmin ? "Agent flags" : "Flags on my reports"}
-          value={formatCompact(openFlags)}
-          hint="Awaiting resolution"
-          icon={ShieldAlert}
-          tone="warning"
-        />
-      </div>
+      </section>
 
-      <div className="mt-5 grid gap-5 xl:grid-cols-3">
+      <div className="grid gap-5 xl:grid-cols-3">
         <Card
           title="Reporting trend"
           description="Reports and concealments over the last 30 days"
@@ -184,24 +176,28 @@ export default async function DashboardPage() {
                 <Link
                   key={action.href}
                   href={action.href}
-                  className="group flex items-center gap-3 rounded-[var(--radius-md)] border border-line bg-surface px-4 py-3 transition-colors hover:border-brand/50 hover:bg-brand-soft/40"
+                  className="group flex items-center gap-3 border border-line bg-surface px-4 py-3 transition-colors hover:border-brand"
                 >
-                  <span className="grid size-9 place-items-center rounded-[var(--radius-sm)] bg-sunken text-brand">
-                    <Icon size={17} strokeWidth={1.8} />
+                  <span className="grid size-9 shrink-0 place-items-center border border-line bg-sunken text-brand">
+                    <Icon size={17} strokeWidth={1.8} aria-hidden="true" />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-medium text-ink">{action.label}</span>
-                    <span className="block text-xs text-faint">{action.detail}</span>
+                    <span className="block font-mono text-[11px] text-muted">{action.detail}</span>
                   </span>
-                  <ArrowUpRight size={15} className="text-faint transition-colors group-hover:text-brand" />
+                  <ArrowUpRight
+                    size={15}
+                    className="shrink-0 text-muted transition-colors group-hover:text-brand"
+                    aria-hidden="true"
+                  />
                 </Link>
               );
             })}
           </div>
-          <div className="mt-4 flex items-center gap-2 rounded-[var(--radius-md)] border border-warning/25 bg-warning-soft px-4 py-3 text-xs text-warning">
-            <TrendingUp size={15} className="shrink-0" aria-hidden="true" />
-            <span>
-              <span className="numeric font-semibold">{atRisk}</span> report(s) currently carry elevated risk or a
+          <div className="mt-4 flex items-center gap-3 border border-line bg-surface px-4 py-3">
+            <TrendingUp size={15} className="shrink-0 text-brand" aria-hidden="true" />
+            <span className="data-row leading-relaxed">
+              <span className="data-strong text-brand">{atRisk}</span> report(s) currently carry elevated risk or a
               duplicate signal. Agents only advise — reviewers decide.
             </span>
           </div>
@@ -213,8 +209,8 @@ export default async function DashboardPage() {
         description="Most recently submitted in your scope"
         className="mt-5"
         action={
-          <Link href="/incidents" className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline">
-            See all <ArrowUpRight size={13} />
+          <Link href="/incidents" className="inline-flex items-center gap-1 font-mono text-[12px] text-brand hover:underline">
+            See all <ArrowUpRight size={13} aria-hidden="true" />
           </Link>
         }
         bodyClassName="px-0 py-0"
@@ -223,6 +219,7 @@ export default async function DashboardPage() {
           <EmptyState
             title="No reports yet"
             description="Once a report is submitted it will appear here with its current review state."
+            icon={ShieldAlert}
           />
         ) : (
           <div className="overflow-x-auto">
@@ -241,8 +238,8 @@ export default async function DashboardPage() {
               <tbody>
                 {recent.map((incident) => (
                   <tr key={incident.id} className="transition-colors hover:bg-sunken/60">
-                    <TableCell className="font-medium">
-                      <Link href={`/incidents/${incident.referenceCode}`} className="numeric text-brand hover:underline">
+                    <TableCell className="whitespace-nowrap">
+                      <Link href={`/incidents/${incident.referenceCode}`} className="data-strong text-brand hover:underline">
                         {incident.referenceCode}
                       </Link>
                     </TableCell>
@@ -266,7 +263,7 @@ export default async function DashboardPage() {
                     <TableCell>
                       <ConcealmentBadge status={incident.concealmentStatus} />
                     </TableCell>
-                    <TableCell className="whitespace-nowrap text-muted">{formatDate(incident.createdAt)}</TableCell>
+                    <TableCell className="whitespace-nowrap">{formatDate(incident.createdAt)}</TableCell>
                   </tr>
                 ))}
               </tbody>

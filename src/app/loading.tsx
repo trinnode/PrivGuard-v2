@@ -1,22 +1,33 @@
-import { Skeleton } from "@/components/ui";
-
 export default function Loading() {
   return (
-    <main className="mx-auto w-full max-w-6xl px-5 py-10 lg:px-8" role="status" aria-live="polite">
+    <main className="mx-auto w-full max-w-[92rem] px-4 py-7 sm:px-6 lg:px-8 lg:py-9" role="status" aria-live="polite">
       <span className="sr-only">Loading your workspace…</span>
-      <div className="mb-8 space-y-3">
-        <Skeleton className="h-3 w-28" />
-        <Skeleton className="h-9 w-72" />
-        <Skeleton className="h-4 w-full max-w-md" />
+
+      <div className="mb-7 space-y-3 border-b border-line pb-5">
+        <div className="skeleton h-3 w-28" />
+        <div className="skeleton h-9 w-72 max-w-full" />
+        <div className="skeleton h-4 w-full max-w-md" />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+
+      <div className="grid grid-cols-2 border-t border-l border-line lg:grid-cols-4" aria-hidden="true">
         {Array.from({ length: 4 }).map((_, index) => (
-          <Skeleton key={index} className="h-28 rounded-[var(--radius-lg)]" />
+          <div key={index} className="border-b border-r border-line bg-black p-6 sm:p-8">
+            <div className="skeleton h-3 w-24" />
+            <div className="skeleton mt-5 h-10 w-20" />
+            <div className="skeleton mt-5 h-2 w-28" />
+          </div>
         ))}
       </div>
-      <div className="mt-6 grid gap-5 lg:grid-cols-[1.6fr_1fr]">
-        <Skeleton className="h-80 rounded-[var(--radius-lg)]" />
-        <Skeleton className="h-80 rounded-[var(--radius-lg)]" />
+
+      <div className="mt-5 grid gap-5 lg:grid-cols-[1.6fr_1fr]" aria-hidden="true">
+        <div className="card h-80 p-5">
+          <div className="skeleton h-3 w-40" />
+          <div className="skeleton mt-6 h-52 w-full" />
+        </div>
+        <div className="card h-80 p-5">
+          <div className="skeleton h-3 w-36" />
+          <div className="skeleton mt-6 h-52 w-full" />
+        </div>
       </div>
     </main>
   );

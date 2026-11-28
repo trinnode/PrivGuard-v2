@@ -27,8 +27,8 @@ export function SignOutButton({ compact = false }: { compact?: boolean }) {
       onClick={signOut}
       disabled={pending}
       title="Sign out"
-      className={`inline-flex items-center gap-2 rounded-[var(--radius-sm)] border border-line bg-surface text-sm font-medium text-muted transition-colors hover:border-danger/40 hover:text-danger disabled:opacity-60 ${
-        compact ? "size-9 justify-center p-0" : "px-3 py-2"
+      className={`btn-square-ghost disabled:opacity-60 ${
+        compact ? "size-9 justify-center p-0" : "px-3 py-2 font-mono text-[12px] uppercase tracking-[0.08em]"
       }`}
     >
       <LogOut size={16} strokeWidth={1.8} aria-hidden="true" />

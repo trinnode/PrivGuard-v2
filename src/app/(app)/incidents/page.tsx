@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { labelFor, INCIDENT_CLASSIFICATIONS, PLATFORM_CATEGORIES } from "@/lib/taxonomy";
 import { concealmentConfig, statusConfig } from "@/lib/constants";
 import { requireViewer, scopeFor } from "@/components/app/access";
+import { VChip } from "@/components/darktech";
 import {
   classificationOptions,
   concealmentOptions,
@@ -117,11 +118,7 @@ export default async function IncidentsPage({ searchParams }: { searchParams: Pr
         eyebrow="Workspace"
         title="My reports"
         description="Every report visible to you, with its review and identity-protection state. Select a reference to read the full record."
-        actions={
-          <span className="numeric rounded-[var(--radius-sm)] border border-line bg-surface px-3 py-2 text-xs text-muted">
-            {total} total
-          </span>
-        }
+        actions={<VChip status="neutral">{total} total</VChip>}
       />
 
       <FilterBar
@@ -143,7 +140,7 @@ export default async function IncidentsPage({ searchParams }: { searchParams: Pr
             title="No matching reports"
             description="Try clearing a filter, or submit a new report to begin."
             action={
-              <Link href="/incidents" className="text-sm font-medium text-brand hover:underline">
+              <Link href="/incidents" className="font-mono text-[12px] uppercase tracking-[0.08em] text-brand hover:underline">
                 Clear filters
               </Link>
             }
@@ -171,15 +168,15 @@ export default async function IncidentsPage({ searchParams }: { searchParams: Pr
               <tbody>
                 {incidents.map((incident) => (
                   <tr key={incident.id} className="transition-colors hover:bg-sunken/60">
-                    <TableCell className="whitespace-nowrap font-medium">
-                      <Link href={`/incidents/${incident.referenceCode}`} className="numeric text-brand hover:underline">
+                    <TableCell className="whitespace-nowrap">
+                      <Link href={`/incidents/${incident.referenceCode}`} className="data-strong text-brand hover:underline">
                         {incident.referenceCode}
                       </Link>
                     </TableCell>
                     <TableCell className="max-w-56 truncate" title={labelFor(INCIDENT_CLASSIFICATIONS, incident.classification)}>
                       {labelFor(INCIDENT_CLASSIFICATIONS, incident.classification)}
                     </TableCell>
-                    <TableCell className="whitespace-nowrap text-muted">
+                    <TableCell className="whitespace-nowrap">
                       {incident.platformName ?? labelFor(PLATFORM_CATEGORIES, incident.platformCategory)}
                     </TableCell>
                     <TableCell>
@@ -206,26 +203,26 @@ export default async function IncidentsPage({ searchParams }: { searchParams: Pr
                     </TableCell>
                     <TableCell>
                       {incident.flags.length === 0 ? (
-                        <span className="text-xs text-faint">None</span>
+                        <span className="text-muted">None</span>
                       ) : (
-                        <div className="flex flex-wrap gap-1">
+                        <span className="flex flex-wrap gap-1">
                           {incident.flags.map((flag, index) => (
                             <FlagBadge key={`${flag.flagType}-${index}`} type={flag.flagType} />
                           ))}
                           {incident.flags.length > 3 ? (
                             <ToneBadge tone="neutral">+{incident.flags.length - 3}</ToneBadge>
                           ) : null}
-                        </div>
+                        </span>
                       )}
                     </TableCell>
-                    <TableCell className="whitespace-nowrap text-muted">{formatDate(incident.createdAt)}</TableCell>
+                    <TableCell className="whitespace-nowrap">{formatDate(incident.createdAt)}</TableCell>
                     <TableCell>
                       <Link
                         href={`/incidents/${incident.referenceCode}`}
                         aria-label={`Open report ${incident.referenceCode}`}
-                        className="inline-grid size-8 place-items-center rounded-md text-muted transition-colors hover:bg-brand-soft hover:text-brand"
+                        className="inline-grid size-8 place-items-center border border-transparent text-muted transition-colors hover:border-line hover:text-brand"
                       >
-                        <ArrowUpRight size={16} />
+                        <ArrowUpRight size={16} aria-hidden="true" />
                       </Link>
                     </TableCell>
                   </tr>
@@ -242,7 +239,7 @@ export default async function IncidentsPage({ searchParams }: { searchParams: Pr
         />
       </Card>
 
-      <p className="mt-4 flex items-center gap-2 text-xs text-faint">
+      <p className="mt-4 flex items-center gap-2 font-mono text-[11px] text-muted">
         <ShieldCheck size={14} aria-hidden="true" />
         Identity labels show protection state only — never private contact details.
       </p>

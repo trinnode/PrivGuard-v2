@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CircleAlert, ExternalLink, HeartHandshake, KeyRound, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, CircleAlert, ExternalLink, HeartHandshake, KeyRound, ShieldCheck } from "lucide-react";
+import { MarketingHeader, VChip } from "@/components/darktech";
 import { CopyButton } from "@/components/report/copy-button";
-import { Container, SectionLabel, SiteFooter, SiteHeader } from "@/components/report/site-chrome";
+import { Container, SectionLabel, SiteFooter } from "@/components/report/site-chrome";
 import { getReporterToken, resolveReporter } from "@/lib/identity";
 import { prisma } from "@/lib/prisma";
 
@@ -58,38 +59,43 @@ export default async function ReceiptPage({ params }: { params: Promise<{ refere
 
   return (
     <>
-      <SiteHeader />
+      <MarketingHeader />
 
-      <main id="main-content" className="py-14 sm:py-20">
+      <main id="main-content" className="pb-20 pt-36 sm:pt-40">
         <Container className="max-w-3xl">
           <div className="card-raised p-7 sm:p-10">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full border border-brand/25 bg-brand-soft">
-              <ShieldCheck className="h-5 w-5 text-brand" aria-hidden="true" />
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <span className="grid h-11 w-11 place-items-center border border-line bg-canvas">
+                <ShieldCheck className="h-5 w-5 text-white" aria-hidden="true" />
+              </span>
+              <VChip status="pass">receipt</VChip>
             </div>
 
-            <SectionLabel>Receipt</SectionLabel>
-            <h1 className="mt-4 text-balance font-display text-3xl font-semibold sm:text-4xl">
-              Keep this code somewhere safe.
-            </h1>
-            <p className="mt-4 text-pretty text-sm leading-relaxed text-muted">
-              This page repeats the reference you were given when the report was submitted. It is not a lookup service
-              and does not by itself verify a case.
-            </p>
+            <div className="mt-9">
+              <SectionLabel>Receipt</SectionLabel>
+              <h1 className="headline-fluid mt-5">
+                Keep this code somewhere safe.
+              </h1>
+              <p className="mt-6 max-w-[640px] text-[16px] leading-relaxed text-[#e7e7e7]">
+                This page repeats the reference you were given when the report was submitted. It is not a lookup service
+                and does not by itself verify a case.
+              </p>
+            </div>
 
-            <div className="mt-8 rounded-[var(--radius-md)] border border-line bg-sunken p-6 text-center">
-              <p className="font-mono text-[0.68rem] uppercase tracking-[0.22em] text-faint">Reference code</p>
-              <p className="mt-3 break-all font-mono text-3xl font-medium tracking-tight text-ink-strong sm:text-4xl">
+            <div className="card mt-9 p-6 text-center sm:p-8">
+              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">Reference code</p>
+              <p className="mt-4 break-all font-mono text-3xl font-medium tracking-tight text-white sm:text-4xl">
                 {code}
               </p>
-              <div className="mt-6 flex justify-center">
+              <div className="mt-7 flex justify-center">
                 <CopyButton value={code} label="Copy reference code" />
               </div>
             </div>
 
-            <div className="mt-7 flex items-start gap-3 rounded-[var(--radius-md)] border border-warning/30 bg-warning-soft p-5">
-              <CircleAlert className="mt-0.5 h-5 w-5 shrink-0 text-warning" aria-hidden="true" />
+            <div className="mt-7 flex items-start gap-3 border border-ink/25 bg-warning-soft p-5">
+              <CircleAlert className="mt-0.5 h-5 w-5 shrink-0 text-ink" aria-hidden="true" />
               <div>
-                <h2 className="font-display text-sm font-semibold text-ink">
+                <h2 className="font-display text-sm font-medium tracking-[-0.02em] text-white">
                   Anonymous reports cannot be retrieved without your private reporter token.
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-muted">
@@ -101,27 +107,30 @@ export default async function ReceiptPage({ params }: { params: Promise<{ refere
             </div>
 
             {reporterToken ? (
-              <div className="mt-6 rounded-[var(--radius-md)] border border-brand/25 bg-brand-soft p-5">
-                <p className="font-mono text-[0.68rem] uppercase tracking-wider text-brand">
-                  Your private reporter token
-                </p>
-                <p className="mt-2 break-all font-mono text-sm text-ink-strong">{reporterToken}</p>
-                <p className="mt-2 text-xs leading-relaxed text-muted">
+              <div className="card mt-6 p-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-brand">
+                    Your private reporter token
+                  </p>
+                  <VChip status="warn">private</VChip>
+                </div>
+                <p className="mt-4 break-all font-mono text-sm text-white">{reporterToken}</p>
+                <p className="mt-3 text-xs leading-relaxed text-muted">
                   Shown only because this browser owns the report. Keep it private; anyone holding it can access your
                   reports.
                 </p>
-                <div className="mt-4">
+                <div className="mt-5">
                   <CopyButton value={reporterToken} label="Copy reporter token" />
                 </div>
               </div>
             ) : null}
 
-            <div className="mt-9 border-t border-line pt-7">
-              <h2 className="font-display text-base font-semibold">What to do next</h2>
-              <ol className="mt-5 space-y-5">
+            <div className="mt-10 border-t border-line pt-8">
+              <h2 className="font-display text-base font-medium tracking-[-0.02em] text-white">What to do next</h2>
+              <ol className="mt-6 space-y-5">
                 {nextSteps.map((step, index) => (
                   <li key={step.title} className="flex gap-4">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line bg-surface font-mono text-xs text-brand">
+                    <span className="grid h-7 w-7 shrink-0 place-items-center border border-line bg-canvas font-mono text-[11px] text-brand">
                       {index + 1}
                     </span>
                     <div>
@@ -133,38 +142,32 @@ export default async function ReceiptPage({ params }: { params: Promise<{ refere
               </ol>
             </div>
 
-            <div className="mt-9 grid gap-3 sm:grid-cols-2">
-              <Link
-                href="/track"
-                className="inline-flex items-center justify-center gap-2 rounded-md border border-line bg-surface px-5 py-3 text-sm font-medium text-ink transition-colors hover:bg-sunken"
-              >
+            <div className="mt-10 grid gap-3 sm:grid-cols-2">
+              <Link href="/track" className="btn-square btn-square-ghost">
                 Track a report
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </Link>
-              <Link
-                href="/sign-in"
-                className="inline-flex items-center justify-center gap-2 rounded-md border border-line bg-surface px-5 py-3 text-sm font-medium text-ink transition-colors hover:bg-sunken"
-              >
+              <Link href="/sign-in" className="btn-square btn-square-ghost">
                 <KeyRound className="h-4 w-4" aria-hidden="true" />
                 Sign in for account-linked reports
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
           </div>
 
-          <section className="mt-6 flex flex-col gap-4 rounded-[var(--radius-lg)] border border-line bg-surface p-6 sm:flex-row sm:items-center sm:justify-between">
+          <section className="card mt-6 flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
               <HeartHandshake className="mt-0.5 h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
               <div>
-                <h2 className="font-display text-sm font-semibold">If you need support now</h2>
-                <p className="mt-1 text-sm leading-relaxed text-muted">
+                <h2 className="font-display text-sm font-medium tracking-[-0.02em] text-white">
+                  If you need support now
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-muted">
                   Confidential help exists. You can reach out before, during or after this process.
                 </p>
               </div>
             </div>
-            <a
-              href="https://findahelpline.com/"
-              className="inline-flex shrink-0 items-center gap-2 text-sm font-medium text-brand hover:underline"
-            >
+            <a href="https://findahelpline.com/" className="inline-flex shrink-0 items-center gap-2 text-sm font-medium text-brand transition-colors hover:text-white">
               Find a helpline
               <ExternalLink className="h-4 w-4" aria-hidden="true" />
             </a>

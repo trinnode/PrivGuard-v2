@@ -3,7 +3,7 @@
 import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
-  ArrowRight,
+  ArrowUpRight,
   Check,
   CheckCircle2,
   ChevronLeft,
@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { submitReport } from "@/app/actions/incidents";
 import type { SubmitReportState } from "@/lib/services/types";
+import { VChip } from "@/components/darktech";
 import { CopyButton } from "@/components/report/copy-button";
 import {
   StepOne,
@@ -228,51 +229,62 @@ export function ReportWizard() {
   if (state.ok) {
     return (
       <div className="card-raised p-8 sm:p-10" role="status" aria-live="polite">
-        <div className="flex h-11 w-11 items-center justify-center rounded-full border border-brand/25 bg-brand-soft">
-          <CheckCircle2 className="h-5 w-5 text-brand" aria-hidden="true" />
+        <div className="flex items-center justify-between gap-4">
+          <span className="grid h-11 w-11 place-items-center border border-line bg-canvas">
+            <CheckCircle2 className="h-5 w-5 text-success" aria-hidden="true" />
+          </span>
+          <VChip status="pass">recorded</VChip>
         </div>
-        <h2 className="mt-6 font-display text-2xl font-semibold">Your report was recorded.</h2>
+        <h2 className="mt-8 font-display text-2xl font-medium tracking-[-0.03em] text-white">
+          Your report was recorded.
+        </h2>
         <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted">
           Copy both values below and keep them somewhere private. The reference names the case; the private reporter
           token proves it is yours. Neither can be sent to you by email.
         </p>
 
         {state.reference ? (
-          <div className="mt-7 rounded-[var(--radius-md)] border border-line bg-sunken p-5">
-            <p className="font-mono text-[0.68rem] uppercase tracking-wider text-faint">Reference code</p>
-            <p className="mt-2 break-all font-mono text-2xl font-medium text-ink-strong sm:text-3xl">{state.reference}</p>
-            <div className="mt-5 flex flex-wrap gap-3">
+          <div className="card mt-8 p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">Reference code</p>
+              <VChip status="pass">case id</VChip>
+            </div>
+            <p className="mt-4 break-all font-mono text-2xl font-medium tracking-tight text-white sm:text-3xl">
+              {state.reference}
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
               <CopyButton value={state.reference} />
-              <Link
-                href={`/receipt/${encodeURIComponent(state.reference)}`}
-                className="inline-flex items-center gap-2 rounded-md bg-brand px-3.5 py-2 text-sm font-medium text-brand-ink transition-colors hover:bg-brand-strong"
-              >
+              <Link href={`/receipt/${encodeURIComponent(state.reference)}`} className="btn-square">
                 View receipt
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
           </div>
         ) : null}
 
         {state.reporterToken ? (
-          <div className="mt-4 rounded-[var(--radius-md)] border border-warning/30 bg-warning-soft p-5">
-            <p className="font-mono text-[0.68rem] uppercase tracking-wider text-warning">Private reporter token</p>
-            <p className="mt-2 break-all font-mono text-sm text-ink-strong">{state.reporterToken}</p>
-            <p className="mt-2 text-xs leading-relaxed text-muted">
+          <div className="card mt-4 p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink">Private reporter token</p>
+              <VChip status="warn">private</VChip>
+            </div>
+            <p className="mt-4 break-all font-mono text-sm text-white">{state.reporterToken}</p>
+            <p className="mt-3 text-xs leading-relaxed text-muted">
               Save this now. Anyone holding it can see your reports, so do not share it or paste it into a public place.
             </p>
-            <div className="mt-4">
+            <div className="mt-5">
               <CopyButton value={state.reporterToken} label="Copy reporter token" />
             </div>
           </div>
         ) : null}
 
-        <div className="mt-7 flex flex-wrap gap-4 text-sm">
-          <Link href="/" className="text-muted transition-colors hover:text-ink">
+        <div className="mt-9 flex flex-wrap gap-6 text-sm">
+          <Link href="/" className="text-muted transition-colors hover:text-white">
             Return home
           </Link>
-          <Link href="/report" className="text-brand transition-colors hover:text-brand-strong">
+          <Link href="/report" className="inline-flex items-center gap-1.5 text-brand transition-colors hover:text-white">
             Start another report
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
       </div>
@@ -285,17 +297,17 @@ export function ReportWizard() {
     <form ref={formRef} onSubmit={handleSubmit} noValidate className="card-raised overflow-hidden">
       {/* Progress */}
       <div className="border-b border-line bg-surface px-5 py-5 sm:px-8">
-        <div className="flex items-center justify-between gap-4">
-          <p className="font-mono text-[0.68rem] uppercase tracking-wider text-faint">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
             Step {step + 1} of {STEPS.length}
           </p>
           <p className="sr-only" aria-live="polite">
             Step {step + 1} of {STEPS.length}: {currentStep?.title ?? ""}
           </p>
-          <p className="flex items-center gap-1.5 font-mono text-[0.68rem] uppercase tracking-wider text-brand">
-            <LockKeyhole className="h-3.5 w-3.5" aria-hidden="true" />
+          <VChip status="active">
+            <LockKeyhole className="h-3 w-3" aria-hidden="true" />
             Private by default
-          </p>
+          </VChip>
         </div>
 
         <div
@@ -304,19 +316,19 @@ export function ReportWizard() {
           aria-valuemax={STEPS.length}
           aria-valuenow={step + 1}
           aria-valuetext={`Step ${step + 1} of ${STEPS.length}: ${currentStep?.title ?? ""}`}
-          className="mt-4 flex gap-2"
+          className="mt-5 flex gap-2"
         >
           {STEPS.map((item, index) => (
             <div key={item.title} className="flex-1">
-              <div className={`h-1 rounded-full ${index <= step ? "bg-brand" : "bg-line"}`} />
-              <p className={`mt-2 font-mono text-[0.65rem] uppercase tracking-wider ${index === step ? "text-ink" : "text-faint"}`}>
+              <div className={`h-1 ${index <= step ? "bg-brand" : "bg-sunken"}`} />
+              <p className={`mt-2 font-mono text-[11px] uppercase tracking-[0.1em] ${index === step ? "text-white" : "text-muted"}`}>
                 {item.short}
               </p>
             </div>
           ))}
         </div>
 
-        <ol className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
+        <ol className="mt-5 flex flex-wrap gap-x-5 gap-y-2">
           {STEPS.map((item, index) => (
             <li key={item.title}>
               <button
@@ -324,10 +336,16 @@ export function ReportWizard() {
                 disabled={index >= step || isPending}
                 onClick={() => setStep(index)}
                 aria-current={index === step ? "step" : undefined}
-                className="inline-flex items-center gap-1.5 text-xs text-muted transition-colors enabled:hover:text-ink disabled:cursor-default"
+                className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-muted transition-colors enabled:hover:text-white disabled:cursor-default"
               >
                 <span
-                  className={`flex h-5 w-5 items-center justify-center rounded-full border font-mono text-[0.65rem] ${index < step ? "border-brand bg-brand text-brand-ink" : index === step ? "border-brand text-brand" : "border-line text-faint"}`}
+                  className={`grid h-6 w-6 place-items-center border font-mono text-[11px] ${
+                    index < step
+                      ? "border-brand bg-brand text-black"
+                      : index === step
+                        ? "border-brand text-brand"
+                        : "border-line text-muted"
+                  }`}
                 >
                   {index < step ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : index + 1}
                 </span>
@@ -341,8 +359,8 @@ export function ReportWizard() {
       {/* Step panels stay mounted so all answers reach the server action. */}
       <div className="px-5 py-8 sm:px-8 sm:py-9">
         {state.error || errors.form ? (
-          <div role="alert" className="mb-7 flex gap-3 rounded-md border border-danger/25 bg-danger-soft p-4">
-            <CircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-danger" aria-hidden="true" />
+          <div role="alert" className="mb-7 flex gap-3 border border-ink/25 bg-danger-soft p-4">
+            <CircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-ink" aria-hidden="true" />
             <p className="text-sm leading-relaxed text-ink">{state.error ?? errors.form}</p>
           </div>
         ) : null}
@@ -390,27 +408,19 @@ export function ReportWizard() {
           type="button"
           onClick={goBack}
           disabled={step === 0 || isPending}
-          className="inline-flex items-center justify-center gap-2 rounded-md px-3 py-2 text-sm text-muted transition-colors hover:bg-sunken hover:text-ink disabled:cursor-default disabled:opacity-40"
+          className="btn-square btn-square-ghost disabled:cursor-default disabled:opacity-40"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           Back
         </button>
 
         {step < STEPS.length - 1 ? (
-          <button
-            type="button"
-            onClick={goNext}
-            className="inline-flex items-center justify-center gap-2 rounded-md bg-brand px-5 py-2.5 text-sm font-semibold text-brand-ink transition-colors hover:bg-brand-strong"
-          >
+          <button type="button" onClick={goNext} className="btn-square">
             Continue
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </button>
         ) : (
-          <button
-            type="submit"
-            disabled={isPending}
-            className="inline-flex items-center justify-center gap-2 rounded-md bg-brand px-5 py-2.5 text-sm font-semibold text-brand-ink transition-colors hover:bg-brand-strong disabled:cursor-wait disabled:opacity-70"
-          >
+          <button type="submit" disabled={isPending} className="btn-square disabled:cursor-wait disabled:opacity-70">
             {isPending ? (
               <>
                 <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -419,16 +429,16 @@ export function ReportWizard() {
             ) : (
               <>
                 Submit report
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </>
             )}
           </button>
         )}
       </div>
 
-      <div className="flex items-start gap-2.5 border-t border-line bg-canvas px-5 py-4 text-xs leading-relaxed text-muted sm:px-8">
+      <div className="flex items-start gap-3 border-t border-line bg-canvas px-5 py-4 sm:px-8">
         <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
-        <p>
+        <p className="font-mono text-[11px] uppercase leading-relaxed tracking-[0.06em] text-muted">
           Nothing is published from this form. A human reviewer sees the record before any action is taken. If you are
           in immediate danger, contact emergency services first.
         </p>

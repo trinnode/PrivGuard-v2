@@ -12,24 +12,25 @@ export type ButtonVariant =
 
 export type ButtonSize = "sm" | "md" | "lg" | "icon";
 
+/*
+ * Dark Tech actions are always zero-radius squares. Solid actions are white on
+ * #121212; secondary treatments use the transparent hairline-ring ghost.
+ * Every hover state is grayscale — the only accent allowed on a button is the
+ * #52a8ff focus ring supplied globally by `:focus-visible`.
+ */
 const variantClasses: Record<ButtonVariant, string> = {
-  primary:
-    "border border-transparent bg-brand text-brand-ink shadow-sm hover:bg-brand-strong",
-  secondary:
-    "border border-line bg-sunken text-ink hover:border-line-strong hover:bg-line/40",
-  ghost:
-    "border border-transparent bg-transparent text-muted hover:bg-sunken hover:text-ink",
-  danger:
-    "border border-danger/30 bg-danger-soft text-danger hover:bg-danger/15",
-  outline:
-    "border border-line-strong bg-transparent text-ink hover:border-brand hover:bg-brand-soft hover:text-brand",
+  primary: "btn-square",
+  secondary: "btn-square btn-square-ghost",
+  ghost: "btn-square btn-square-ghost",
+  danger: "btn-square",
+  outline: "btn-square btn-square-ghost",
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: "h-8 gap-1.5 rounded-sm px-3 text-xs",
-  md: "h-10 gap-2 rounded-md px-4 text-sm",
-  lg: "h-12 gap-2.5 rounded-md px-6 text-base",
-  icon: "size-10 rounded-md",
+  sm: "h-8 gap-1.5 px-3 text-xs",
+  md: "h-10 gap-2 px-4 text-sm",
+  lg: "h-12 gap-2.5 px-6 text-base",
+  icon: "size-10 px-0",
 };
 
 export interface ButtonProps extends ComponentProps<"button"> {
@@ -62,7 +63,7 @@ export function Button({
       aria-busy={loading || undefined}
       className={cn(
         "inline-flex shrink-0 cursor-pointer items-center justify-center font-medium",
-        "transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
         "disabled:pointer-events-none disabled:opacity-50",
         variantClasses[variant],
         sizeClasses[size],

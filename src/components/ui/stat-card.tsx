@@ -5,14 +5,16 @@ import type { BadgeTone } from "./badge";
 import { Card } from "./card";
 import { cn } from "./cn";
 
+/* Icon tiles stay square and grayscale-surfaced; tone only selects an allowed
+ * ink colour, never a coloured or rounded background. */
 const iconTone: Record<BadgeTone, string> = {
   neutral: "bg-sunken text-muted",
-  brand: "bg-brand-soft text-brand",
-  accent: "bg-accent-soft text-accent",
-  success: "bg-success-soft text-success",
-  warning: "bg-warning-soft text-warning",
-  danger: "bg-danger-soft text-danger",
-  info: "bg-info-soft text-info",
+  brand: "bg-sunken text-brand",
+  accent: "bg-sunken text-accent",
+  success: "bg-sunken text-ink",
+  warning: "bg-sunken text-muted",
+  danger: "bg-sunken text-ink-strong",
+  info: "bg-sunken text-brand",
 };
 
 export interface StatCardProps extends Omit<ComponentProps<"div">, "title"> {
@@ -38,18 +40,20 @@ export function StatCard({
     <Card className={cn("p-5", className)} {...props}>
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+          <p className="font-mono text-xs uppercase tracking-wider text-muted">
             {label}
           </p>
-          <p className="numeric mt-2 font-display text-3xl font-semibold text-ink-strong">
+          <p className="mt-2 font-mono text-3xl tabular text-ink-strong">
             {value}
           </p>
-          {hint ? <p className="mt-1 text-xs text-muted">{hint}</p> : null}
+          {hint ? (
+            <p className="mt-1 font-mono text-xs text-muted">{hint}</p>
+          ) : null}
         </div>
         {Icon ? (
           <span
             className={cn(
-              "flex size-10 shrink-0 items-center justify-center rounded-md",
+              "flex size-10 shrink-0 items-center justify-center ring-1 ring-line",
               iconTone[tone],
             )}
             aria-hidden="true"

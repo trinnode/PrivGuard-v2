@@ -210,7 +210,7 @@ Still worth adding: token hashing and malformed-token rejection, claim-vs-create
 | Triage / workflow | Admin dashboard with 7 filters | `ModerationStatus`, `IncidentFlag`, `IncidentCase`, assignment/SLA, tags, notes (redactable) |
 | Intelligence | Dashboard aggregates | Six-role agent court: advisory verdicts, rules-first, redacted LLM payload, mandatory human review |
 | Analytics | Dashboard queries | `AnalyticsEvent` (counters only, no free text) + `DailyStat` rolled-ups |
-| Design system | Custom CSS, dark/light toggle, system fonts | Self-hosted Clash Display / Satoshi / JetBrains Mono woff2, OKLCH token system, Tailwind 4 `@theme`, reduced-motion and print rules |
+| Design system | Custom CSS, dark/light toggle, system fonts | Dark Tech: #000 canvas, square white CTAs, pill status chips, self-hosted Inter Display / Geist Mono woff2, closed accent palette (#52a8ff / #62c073), Tailwind 4 `@theme` |
 | Evidence | UploadThing, 100 KB (5 MB in later thesis notes) | `evidenceKey`/name/mime/size metadata, `MAX_EVIDENCE_BYTES` default 256 KiB |
 | Support resources | 27 curated Nigerian organisations | `Resource` model; seed currently contains 12 (import the remainder before launch) |
 | Analytics privacy | Dashboard queries over live rows | `AnalyticsEvent` counters + k-anonymity guard (`MIN_CELL_SIZE=5`) on staff breakdowns |
@@ -224,7 +224,7 @@ See [docs/MIGRATION_FROM_V1.md](docs/MIGRATION_FROM_V1.md) for the model-by-mode
 - [Architecture](docs/ARCHITECTURE.md) — layers, request lifecycle, data ownership, trust boundaries, caching, multi-process caveats
 - [Identity and privacy](docs/IDENTITY_AND_PRIVACY.md) — pseudonyms, keyed fingerprints, k-anonymity, concealment state machine, redaction
 - [Agent court](docs/AGENT_COURT.md) — the six roles, rules-first design, LLM boundary, adding a rule
-- [Design system](docs/DESIGN_SYSTEM.md) — fonts, tokens, components, accessibility, dark mode
+- [Design system](docs/DESIGN_SYSTEM.md) — Dark Tech palette, typography, square/pill shape language, components, accessibility
 - [API](docs/API.md) — route handlers and server actions with authz expectations
 - [Migration from v1](docs/MIGRATION_FROM_V1.md) — Django → Prisma mapping and migration limits
 - [Runbook](docs/RUNBOOK.md) — local dev, migrations, secret rotation, incident response, privacy requests, backups

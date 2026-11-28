@@ -125,7 +125,7 @@ export function Modal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4 backdrop-blur-sm dark:bg-canvas/75"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
       onMouseDown={handleBackdrop}
     >
       <div
@@ -137,7 +137,7 @@ export function Modal({
         tabIndex={-1}
         onMouseDown={(event) => event.stopPropagation()}
         className={cn(
-          "flex max-h-[90vh] w-full flex-col rounded-[var(--radius-xl)] border border-line bg-surface shadow-lg",
+          "card-raised flex max-h-[90vh] w-full flex-col",
           sizeClasses[size],
           className,
         )}
@@ -161,7 +161,7 @@ export function Modal({
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted transition-colors duration-150 hover:bg-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="flex size-8 shrink-0 cursor-pointer items-center justify-center text-muted transition-colors duration-150 hover:bg-sunken hover:text-ink-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             <X className="size-4" aria-hidden="true" />
           </button>

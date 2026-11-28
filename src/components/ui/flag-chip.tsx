@@ -33,7 +33,7 @@ export interface FlagChipProps extends Omit<BadgeProps, "tone" | "children"> {
   hideIcon?: boolean;
 }
 
-/** Flag-type chip — icon plus text, driven by `flagConfig`. */
+/** Flag-type chip — lucide icon, status dot and text, driven by `flagConfig`. */
 export function FlagChip({
   type,
   label,

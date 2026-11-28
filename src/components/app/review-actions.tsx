@@ -92,7 +92,7 @@ export function StatusForm({
       <label className="sr-only" htmlFor={`status-${incidentId}`}>
         Incident status
       </label>
-      <select className="input max-w-44" id={`status-${incidentId}`} name="status" defaultValue={current}>
+      <select className="input max-w-44 font-mono text-[13px]" id={`status-${incidentId}`} name="status" defaultValue={current}>
         {options.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}
@@ -123,7 +123,7 @@ export function ModerationForm({
         Moderation status
       </label>
       <select
-        className="input max-w-48"
+        className="input max-w-48 font-mono text-[13px]"
         id={`moderation-${incidentId}`}
         name="moderationStatus"
         defaultValue={current}
@@ -156,7 +156,7 @@ export function AssignmentForm({
       <label className="sr-only" htmlFor={`assignee-${incidentId}`}>
         Assignee
       </label>
-      <select className="input max-w-48" id={`assignee-${incidentId}`} name="assigneeId" defaultValue={current ?? ""}>
+      <select className="input max-w-48 font-mono text-[13px]" id={`assignee-${incidentId}`} name="assigneeId" defaultValue={current ?? ""}>
         <option value="none">Unassigned</option>
         {reviewers.map((reviewer) => (
           <option key={reviewer.id} value={reviewer.id}>
@@ -231,7 +231,7 @@ export function ReporterNoteForm({
       </label>
       <textarea
         id={`reporter-note-${incidentId}`}
-        className="input min-h-24 resize-y"
+        className="input min-h-24 resize-y font-mono text-[13px]"
         name="body"
         placeholder="Add context or a correction. Please do not include passwords or sensitive identifiers."
         required
@@ -264,7 +264,7 @@ export function AddNoteForm({
       </label>
       <textarea
         id={`note-${incidentId}`}
-        className="input min-h-24 resize-y"
+        className="input min-h-24 resize-y font-mono text-[13px]"
         name="body"
         placeholder="Add context for the case record. Do not include passwords or sensitive identifiers."
         required
@@ -283,7 +283,7 @@ export function AddFlagForm({ incidentId, referenceCode }: { incidentId: string;
       <HiddenIncident incidentId={incidentId} referenceCode={referenceCode} />
       <label className="block">
         <span className="label">Flag type</span>
-        <select className="input max-w-48" name="flagType" required>
+        <select className="input max-w-48 font-mono text-[13px]" name="flagType" required>
           {flagOptions.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
@@ -293,7 +293,7 @@ export function AddFlagForm({ incidentId, referenceCode }: { incidentId: string;
       </label>
       <label className="min-w-48 flex-1">
         <span className="label">Reason (optional)</span>
-        <input className="input" name="reason" maxLength={500} placeholder="Why is this flagged?" />
+        <input className="input font-mono text-[13px]" name="reason" maxLength={500} placeholder="Why is this flagged?" />
       </label>
       <SubmitButton variant="secondary">Add flag</SubmitButton>
     </form>
@@ -318,7 +318,7 @@ export function ResolveFlagForm({
       </label>
       <input
         id={`resolution-${flagId}`}
-        className="input max-w-64"
+        className="input max-w-64 font-mono text-[13px]"
         name="resolutionNotes"
         placeholder="Resolution notes"
         maxLength={500}
@@ -365,7 +365,7 @@ export function HumanReviewForm({
         <label className="label" htmlFor={`review-${runId}`}>
           Human decision
         </label>
-        <select className="input" id={`review-${runId}`} name="humanReview" defaultValue={current}>
+        <select className="input font-mono text-[13px]" id={`review-${runId}`} name="humanReview" defaultValue={current}>
           <option value="PENDING">Pending review</option>
           <option value="APPROVED">Approve advisory recommendation</option>
           <option value="REJECTED">Reject advisory recommendation</option>
@@ -379,7 +379,7 @@ export function HumanReviewForm({
         <textarea
           id={`review-notes-${runId}`}
           name="body"
-          className="input min-h-24 resize-y"
+          className="input min-h-24 resize-y font-mono text-[13px]"
           maxLength={4000}
           placeholder="Record why you accepted or overrode the advisory output."
           required

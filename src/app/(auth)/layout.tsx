@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, LockKeyhole } from "lucide-react";
-import { Container, Wordmark } from "@/components/report/site-chrome";
+import { ArrowLeft, ArrowUpRight, LockKeyhole } from "lucide-react";
+import { Wordmark } from "@/components/darktech";
+import { Container } from "@/components/report/site-chrome";
 
 export default function AuthLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
@@ -8,7 +9,7 @@ export default function AuthLayout({ children }: Readonly<{ children: React.Reac
       <header className="border-b border-line">
         <Container className="flex h-16 items-center justify-between gap-4">
           <Wordmark />
-          <Link href="/" className="inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-ink">
+          <Link href="/" className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-muted transition-colors hover:text-white">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Back to home
           </Link>
@@ -18,14 +19,14 @@ export default function AuthLayout({ children }: Readonly<{ children: React.Reac
       <main id="main-content" className="flex flex-1 items-center py-12 sm:py-16">{children}</main>
 
       <footer className="border-t border-line">
-        <Container className="flex flex-col gap-2 py-5 text-xs text-faint sm:flex-row sm:items-center sm:justify-between">
+        <Container className="flex flex-col gap-3 py-6 font-mono text-[11px] uppercase tracking-[0.08em] text-muted sm:flex-row sm:items-center sm:justify-between">
           <p className="inline-flex items-center gap-2">
             <LockKeyhole className="h-3.5 w-3.5" aria-hidden="true" />
             Accounts are optional. You can always report anonymously.
           </p>
-          <Link href="/report" className="inline-flex items-center gap-1.5 text-brand transition-colors hover:text-brand-strong">
+          <Link href="/report" className="inline-flex items-center gap-1.5 text-brand transition-colors hover:text-white">
             Report without an account
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </Container>
       </footer>

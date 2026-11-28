@@ -15,8 +15,8 @@ import {
   X,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { BrandMark } from "@/components/darktech";
 import type { ViewerNav } from "@/components/app/access";
-import { ThemeToggle } from "@/components/app/theme-toggle";
 import { SignOutButton } from "@/components/app/sign-out-button";
 
 type NavItem = { href: string; label: string; icon: LucideIcon; exact?: boolean };
@@ -90,12 +90,10 @@ function NavList({
   onNavigate?: () => void;
 }) {
   return (
-    <nav className="flex flex-1 flex-col gap-6 px-3 py-5" aria-label="Main navigation">
+    <nav className="flex flex-1 flex-col gap-7 px-3 py-6" aria-label="Main navigation">
       {navGroups(viewer).map((group) => (
         <div key={group.title}>
-          <p className="mb-2 px-3 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-faint">
-            {group.title}
-          </p>
+          <p className="label mb-2 px-3">{group.title}</p>
           <ul className="space-y-0.5">
             {group.items.map((item) => {
               const Icon = item.icon;
@@ -108,15 +106,15 @@ function NavList({
                     href={item.href}
                     onClick={onNavigate}
                     aria-current={active ? "page" : undefined}
-                    className={`group flex items-center gap-3 rounded-[var(--radius-sm)] px-3 py-2 text-sm transition-colors ${
+                    className={`flex items-center gap-3 border-l-2 px-3 py-2.5 text-sm transition-colors ${
                       active
-                        ? "bg-brand-soft font-semibold text-brand"
-                        : "text-muted hover:bg-sunken hover:text-ink"
+                        ? "border-brand bg-brand-soft font-medium text-brand"
+                        : "border-transparent text-muted hover:border-line-strong hover:bg-sunken hover:text-ink"
                     }`}
                   >
                     <Icon size={17} strokeWidth={1.8} aria-hidden="true" />
                     <span className="truncate">{item.label}</span>
-                    {active ? <ChevronRight size={14} className="ml-auto opacity-70" aria-hidden="true" /> : null}
+                    {active ? <ChevronRight size={14} className="ml-auto opacity-80" aria-hidden="true" /> : null}
                   </Link>
                 </li>
               );
@@ -146,29 +144,31 @@ function SidebarInner({
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center gap-3 border-b border-line px-5 py-5">
-        <span className="grid size-9 place-items-center rounded-[var(--radius-md)] bg-brand text-brand-ink">
-          <ShieldCheck size={19} strokeWidth={2} aria-hidden="true" />
-        </span>
-        <div>
-          <p className="font-display text-lg leading-none tracking-tight text-ink-strong">PrivGuard</p>
-          <p className="mt-1 text-[0.65rem] uppercase tracking-[0.14em] text-faint">Incident intelligence</p>
+        <BrandMark className="size-8" />
+        <div className="min-w-0">
+          <p className="font-sans text-[20px] font-medium leading-none tracking-[-0.02em] text-white">
+            PrivGuard
+          </p>
+          <p className="label mt-2 mb-0">Incident intelligence</p>
         </div>
       </div>
 
       <NavList viewer={viewer} pathname={pathname} onNavigate={onNavigate} />
 
       <div className="border-t border-line p-3">
-        <div className="flex items-center gap-3 rounded-[var(--radius-md)] bg-sunken px-3 py-2.5">
-          <span className="numeric grid size-8 shrink-0 place-items-center rounded-full bg-brand-soft text-xs font-bold text-brand">
+        <div className="flex items-center gap-3 bg-sunken px-3 py-2.5 ring-1 ring-[var(--line)]">
+          <span className="grid size-8 shrink-0 place-items-center border border-line bg-black font-mono text-[12px] font-medium text-brand">
             {initials || "PG"}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-ink">{viewer.name}</p>
-            <p className="truncate text-xs text-faint">{roleLabels[viewer.role ?? ""] ?? viewer.role ?? "Member"}</p>
+            <p className="truncate font-mono text-[12px] text-ink">{viewer.name}</p>
+            <p className="truncate font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
+              {roleLabels[viewer.role ?? ""] ?? viewer.role ?? "Member"}
+            </p>
           </div>
           <SignOutButton compact />
         </div>
-        <p className="mt-3 px-2 text-[0.65rem] leading-relaxed text-faint">
+        <p className="mt-3 px-2 font-mono text-[11px] leading-relaxed text-muted">
           Agent output is advisory. Human reviewers decide every outcome.
         </p>
       </div>
@@ -197,7 +197,7 @@ export function AppShell({ viewer, children }: { viewer: ViewerNav; children: Re
     <div className="min-h-dvh bg-canvas">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-brand focus:px-4 focus:py-2 focus:text-brand-ink"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-100 focus:bg-white focus:px-3 focus:py-2 focus:font-mono focus:text-[12px] focus:text-[#121212]"
       >
         Skip to content
       </a>
@@ -219,9 +219,9 @@ export function AppShell({ viewer, children }: { viewer: ViewerNav; children: Re
               type="button"
               onClick={() => setDrawerOpen(false)}
               aria-label="Close navigation"
-              className="absolute right-3 top-4 z-10 grid size-8 place-items-center rounded-md border border-line text-muted hover:text-ink"
+              className="absolute right-3 top-4 z-10 grid size-9 place-items-center border border-line text-muted hover:border-brand hover:text-brand"
             >
-              <X size={16} />
+              <X size={16} aria-hidden="true" />
             </button>
             <SidebarInner viewer={viewer} pathname={pathname} onNavigate={() => setDrawerOpen(false)} />
           </aside>
@@ -229,27 +229,35 @@ export function AppShell({ viewer, children }: { viewer: ViewerNav; children: Re
       ) : null}
 
       <div className="lg:pl-64">
-        <header className="no-print sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-canvas/90 px-4 backdrop-blur sm:px-6 lg:px-8">
+        <header className="no-print sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-canvas/95 px-4 backdrop-blur sm:px-6 lg:px-8">
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
             aria-label="Open navigation"
             aria-expanded={drawerOpen}
-            className="grid size-9 place-items-center rounded-[var(--radius-sm)] border border-line bg-surface text-muted hover:text-brand lg:hidden"
+            className="grid size-9 place-items-center border border-line bg-surface text-muted hover:border-brand hover:text-brand lg:hidden"
           >
-            <Menu size={18} />
+            <Menu size={18} aria-hidden="true" />
           </button>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-ink">{titleFor(pathname)}</p>
-            <p className="hidden truncate text-xs text-faint sm:block">
-              Privacy-preserving reporting · supervised by people
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
-            <span className="numeric hidden rounded-[var(--radius-sm)] border border-line bg-surface px-3 py-2 text-xs text-muted sm:inline-block">
-              {roleLabels[viewer.role ?? ""] ?? viewer.role ?? "Member"}
+
+          <div className="flex min-w-0 items-baseline gap-3">
+            <span className="shrink-0 font-sans text-[20px] font-medium tracking-[-0.02em] text-white">
+              PrivGuard
             </span>
+            <span className="hidden truncate font-mono text-[12px] uppercase tracking-[0.08em] text-muted sm:inline">
+              {titleFor(pathname)}
+            </span>
+          </div>
+
+          <div className="ml-auto flex items-center gap-3">
+            <span className="hidden truncate font-mono text-[12px] text-muted md:inline">
+              {viewer.name}
+              <span className="text-muted/60"> / </span>
+              <span className="uppercase tracking-[0.08em]">
+                {roleLabels[viewer.role ?? ""] ?? viewer.role ?? "Member"}
+              </span>
+            </span>
+            <SignOutButton />
           </div>
         </header>
 

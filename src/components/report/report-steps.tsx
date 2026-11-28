@@ -76,7 +76,7 @@ function Field({
       </label>
       {children}
       {error ? (
-        <p id={`${id}-error`} role="alert" className="mt-1.5 flex items-start gap-1.5 text-xs text-danger">
+        <p id={`${id}-error`} role="alert" className="mt-2 flex items-start gap-1.5 text-xs text-ink">
           <CircleAlert className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>{error}</span>
         </p>
@@ -93,10 +93,10 @@ function Field({
 
 export function StepOne({ errors, today }: { errors: FieldErrors; today: string }) {
   return (
-    <div className="space-y-7">
+    <div className="space-y-8">
       <div>
-        <h2 className="font-display text-2xl font-semibold">What happened?</h2>
-        <p className="mt-2 text-sm leading-relaxed text-muted">
+        <h2 className="font-display text-2xl font-medium tracking-[-0.03em] text-white">What happened?</h2>
+        <p className="mt-3 text-sm leading-relaxed text-muted">
           Start with the basics. If you are not sure about a detail, leave it general — this is not a test.
         </p>
       </div>
@@ -185,11 +185,11 @@ export function StepOne({ errors, today }: { errors: FieldErrors; today: string 
         <p id="actor-help" className="help">
           Choose what you know. If you are not sure or would rather not say, choose “Not sure / I would rather not say”.
         </p>
-        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+        <div className="mt-4 grid gap-2 sm:grid-cols-2">
           {ACTOR_CHOICES.map((actor) => (
             <label
               key={actor.value}
-              className="flex cursor-pointer items-center gap-3 rounded-md border border-line bg-surface px-3.5 py-2.5 text-sm transition-colors hover:border-line-strong hover:bg-sunken focus-within:border-brand focus-within:ring-2 focus-within:ring-focus"
+              className="flex cursor-pointer items-center gap-3 border border-line bg-surface px-3.5 py-3 text-sm transition-colors hover:border-line-strong hover:bg-sunken focus-within:border-brand focus-within:ring-2 focus-within:ring-focus"
             >
               <input
                 type="radio"
@@ -202,7 +202,7 @@ export function StepOne({ errors, today }: { errors: FieldErrors; today: string 
           ))}
         </div>
         {errors.actor ? (
-          <p id="actor-error" role="alert" className="mt-2 flex items-start gap-1.5 text-xs text-danger">
+          <p id="actor-error" role="alert" className="mt-3 flex items-start gap-1.5 text-xs text-ink">
             <CircleAlert className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>{errors.actor}</span>
           </p>
@@ -244,29 +244,29 @@ export function StepTwo({
   onHarmSettingChange: (category: string, field: keyof HarmSetting, value: string) => void;
 }) {
   return (
-    <div className="space-y-8">
+    <div className="space-y-9">
       <div>
-        <h2 className="font-display text-2xl font-semibold">How did it affect you?</h2>
-        <p className="mt-2 text-sm leading-relaxed text-muted">
+        <h2 className="font-display text-2xl font-medium tracking-[-0.03em] text-white">How did it affect you?</h2>
+        <p className="mt-3 text-sm leading-relaxed text-muted">
           Write in your own words. A few sentences are enough. Leave out any name or detail you do not want to record.
         </p>
       </div>
 
       {showDistress ? (
-        <div id="support" role="status" aria-live="polite" className="rounded-[var(--radius-md)] border border-warning/30 bg-warning-soft p-4">
+        <div id="support" role="status" aria-live="polite" className="border border-ink/25 bg-warning-soft p-5">
           <div className="flex items-start gap-3">
-            <HeartHandshake className="mt-0.5 h-5 w-5 shrink-0 text-warning" aria-hidden="true" />
+            <HeartHandshake className="mt-0.5 h-5 w-5 shrink-0 text-ink" aria-hidden="true" />
             <div>
-              <h3 className="font-display text-sm font-semibold text-ink">
+              <h3 className="font-display text-sm font-medium tracking-[-0.02em] text-white">
                 It sounds like this has been very painful. Help is available now.
               </h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted">
+              <p className="mt-2 text-sm leading-relaxed text-muted">
                 You do not have to finish this form before speaking to someone. If you are in immediate danger, call
                 your local emergency services.
               </p>
               <a
                 href="https://findahelpline.com/"
-                className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-brand hover:underline"
+                className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-brand transition-colors hover:text-white"
               >
                 Find a confidential helpline
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -296,20 +296,22 @@ export function StepTwo({
       </Field>
 
       <fieldset aria-describedby={errors.harms ? "harms-error" : "harms-help"}>
-        <legend className="font-display text-base font-semibold">Choose any effects that apply</legend>
+        <legend className="font-display text-base font-medium tracking-[-0.02em] text-white">
+          Choose any effects that apply
+        </legend>
         <p id="harms-help" className="help">
           Select every effect that feels relevant. You can say how strong it was and how long it lasted for each one.
         </p>
 
-        <div className="mt-5 space-y-7">
+        <div className="mt-6 space-y-8">
           {HARM_TYPES.map((type) => {
             const group = HARM_GROUP_COPY[type];
             const harms = harmsByType(type);
             return (
               <div key={type}>
-                <h3 className="font-display text-sm font-semibold">{group.title}</h3>
+                <h3 className="font-display text-sm font-medium tracking-[-0.02em] text-white">{group.title}</h3>
                 <p className="mt-1 text-xs text-muted">{group.detail}</p>
-                <div className="mt-3 grid gap-2.5 lg:grid-cols-2">
+                <div className="mt-4 grid gap-2.5 lg:grid-cols-2">
                   {harms.map((harm) => {
                     const selected = selectedHarms.includes(harm.value);
                     const setting = harmSettings[harm.value] ?? {
@@ -320,7 +322,9 @@ export function StepTwo({
                     return (
                       <div
                         key={harm.value}
-                        className={`rounded-md border transition-colors ${selected ? "border-brand/40 bg-brand-soft/40" : "border-line bg-surface"}`}
+                        className={`border transition-colors ${
+                          selected ? "border-brand bg-brand-soft" : "border-line bg-surface"
+                        }`}
                       >
                         <label className="flex cursor-pointer items-start gap-3 p-3 focus-within:ring-2 focus-within:ring-focus">
                           <input
@@ -350,7 +354,7 @@ export function StepTwo({
                                   </option>
                                 ))}
                               </select>
-                              <span className="mt-1 block text-[0.68rem] text-faint">
+                              <span className="mt-1 block text-[0.68rem] text-muted">
                                 Starts at Moderate — change it if needed.
                               </span>
                             </label>
@@ -402,7 +406,7 @@ export function StepTwo({
         </div>
 
         {errors.harms ? (
-          <p id="harms-error" role="alert" className="mt-4 flex items-start gap-1.5 text-xs text-danger">
+          <p id="harms-error" role="alert" className="mt-5 flex items-start gap-1.5 text-xs text-ink">
             <CircleAlert className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>{errors.harms}</span>
           </p>
@@ -436,16 +440,16 @@ export function StepThree({
   onConcealmentChange: (value: boolean) => void;
 }) {
   return (
-    <div className="space-y-8">
+    <div className="space-y-9">
       <div>
-        <h2 className="font-display text-2xl font-semibold">Safety and evidence</h2>
-        <p className="mt-2 text-sm leading-relaxed text-muted">
+        <h2 className="font-display text-2xl font-medium tracking-[-0.03em] text-white">Safety and evidence</h2>
+        <p className="mt-3 text-sm leading-relaxed text-muted">
           Decide how much of you is attached to this report. You can change your mind before you submit.
         </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="flex cursor-pointer gap-3 rounded-[var(--radius-md)] border border-line bg-surface p-4 transition-colors hover:border-line-strong focus-within:border-brand focus-within:ring-2 focus-within:ring-focus">
+        <label className="flex cursor-pointer gap-3 border border-line bg-surface p-4 transition-colors hover:border-line-strong focus-within:border-brand focus-within:ring-2 focus-within:ring-focus">
           <input
             type="checkbox"
             name="anonymizeRequested"
@@ -460,7 +464,7 @@ export function StepThree({
             </span>
           </span>
         </label>
-        <label className="flex cursor-pointer gap-3 rounded-[var(--radius-md)] border border-line bg-surface p-4 transition-colors hover:border-line-strong focus-within:border-brand focus-within:ring-2 focus-within:ring-focus">
+        <label className="flex cursor-pointer gap-3 border border-line bg-surface p-4 transition-colors hover:border-line-strong focus-within:border-brand focus-within:ring-2 focus-within:ring-focus">
           <input
             type="checkbox"
             name="requestConcealment"
@@ -480,24 +484,28 @@ export function StepThree({
 
       <div>
         <div className="flex items-center gap-2">
-          <Paperclip className="h-4 w-4 text-brand" aria-hidden="true" />
-          <h3 className="font-display text-base font-semibold">Evidence — describe, do not upload</h3>
+          <Paperclip className="h-4 w-4 text-white" aria-hidden="true" />
+          <h3 className="font-display text-base font-medium tracking-[-0.02em] text-white">
+            Evidence — describe, do not upload
+          </h3>
         </div>
-        <div className="mt-3 flex items-start gap-3 rounded-md border border-info/25 bg-info-soft p-4">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-info" aria-hidden="true" />
+        <div className="mt-4 flex items-start gap-3 border border-brand/30 bg-brand-soft p-4">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
           <p className="text-sm leading-relaxed text-ink">
-            This form records only a file&apos;s <strong className="font-medium">name, type and size</strong>. The file
+            This form records only a file&apos;s <strong className="font-medium text-white">name, type and size</strong>. The file
             itself is not sent from your device. Do not put sensitive content in the filename.
           </p>
         </div>
 
         <label
           htmlFor="evidenceFiles"
-          className="mt-4 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[var(--radius-md)] border border-dashed border-line-strong bg-sunken px-5 py-8 text-center transition-colors hover:border-brand focus-within:border-brand focus-within:ring-2 focus-within:ring-focus"
+          className="mt-5 flex cursor-pointer flex-col items-center justify-center gap-2 border border-dashed border-line-strong bg-sunken px-5 py-9 text-center transition-colors hover:border-brand focus-within:border-brand focus-within:ring-2 focus-within:ring-focus"
         >
-          <Upload className="h-5 w-5 text-brand" aria-hidden="true" />
+          <Upload className="h-5 w-5 text-white" aria-hidden="true" />
           <span className="text-sm font-medium text-ink">Choose one file to reference</span>
-          <span className="text-xs text-muted">Images and PDFs · metadata only · optional</span>
+          <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
+            Images and PDFs · metadata only · optional
+          </span>
           <input
             id="evidenceFiles"
             name="evidenceFiles"
@@ -515,18 +523,18 @@ export function StepThree({
         {evidence.length > 0 ? (
           <ul className="mt-4 space-y-2">
             {evidence.map((item) => (
-              <li key={item.id} className="flex items-center gap-3 rounded-md border border-line bg-surface px-3.5 py-2.5">
-                <FileText className="h-4 w-4 shrink-0 text-faint" aria-hidden="true" />
+              <li key={item.id} className="flex items-center gap-3 border border-line bg-surface px-3.5 py-3">
+                <FileText className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm text-ink">{item.name}</p>
-                  <p className="font-mono text-[0.68rem] text-faint">
+                  <p className="font-mono text-[11px] text-muted">
                     {item.type || "unknown type"} · {formatBytes(item.size)}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => onRemoveFile(item.id)}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-md text-faint transition-colors hover:bg-sunken hover:text-danger"
+                  className="inline-grid h-8 w-8 place-items-center text-muted transition-colors hover:bg-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                   aria-label={`Remove ${item.name} from the reference list`}
                 >
                   <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -535,11 +543,13 @@ export function StepThree({
             ))}
           </ul>
         ) : (
-          <p className="mt-3 text-xs text-faint">No files referenced. That is completely fine.</p>
+          <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
+            No files referenced. That is completely fine.
+          </p>
         )}
 
         {errors.evidenceName || errors.evidenceMime || errors.evidenceSize ? (
-          <p role="alert" className="mt-3 flex items-start gap-1.5 text-xs text-danger">
+          <p role="alert" className="mt-4 flex items-start gap-1.5 text-xs text-ink">
             <CircleAlert className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>
               {errors.evidenceSize
@@ -550,8 +560,8 @@ export function StepThree({
         ) : null}
       </div>
 
-      <div className="flex items-start gap-3 rounded-md border border-line bg-sunken p-4">
-        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
+      <div className="flex items-start gap-3 border border-line bg-sunken p-4">
+        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-ink" aria-hidden="true" />
         <p className="text-xs leading-relaxed text-muted">
           Before submitting, check that the narrative does not include information that could identify someone else.
           Once submitted, an anonymous report cannot be retrieved without your private reporter token.

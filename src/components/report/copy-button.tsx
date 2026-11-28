@@ -40,9 +40,9 @@ export function CopyButton({
       type="button"
       onClick={handleCopy}
       disabled={!available}
-      className={`inline-flex items-center gap-2 rounded-md border border-line bg-surface px-3.5 py-2 text-sm font-medium text-ink transition-colors hover:border-line-strong hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
+      className={`btn-square btn-square-ghost ${className}`}
     >
-      {copied ? <Check className="h-4 w-4 text-brand" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
+      {copied ? <Check className="h-4 w-4 text-success" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
       <span aria-live="polite">{copied ? "Copied" : label}</span>
     </button>
   );

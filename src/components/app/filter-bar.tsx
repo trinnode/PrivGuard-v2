@@ -24,7 +24,7 @@ export function FilterBar({
 }) {
   return (
     <form method="get" action={action} className="card mb-5 px-5 py-4">
-      <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-faint">
+      <div className="mb-4 flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.12em] text-muted">
         <SlidersHorizontal size={14} aria-hidden="true" />
         Filters
       </div>
@@ -34,11 +34,11 @@ export function FilterBar({
           <span className="relative block">
             <Search
               size={15}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
               aria-hidden="true"
             />
             <input
-              className="input pl-9"
+              className="input pl-9 font-mono text-[13px]"
               type="search"
               name="q"
               defaultValue={q}
@@ -50,7 +50,7 @@ export function FilterBar({
         {fields.map((field) => (
           <label key={field.name} className="block">
             <span className="label">{field.label}</span>
-            <select className="input" name={field.name} defaultValue="" aria-label={field.label}>
+            <select className="input font-mono text-[13px]" name={field.name} defaultValue="" aria-label={field.label}>
               <option value="">All</option>
               {field.options.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -64,7 +64,7 @@ export function FilterBar({
           <SubmitButton variant="secondary">Apply filters</SubmitButton>
           <Link
             href={action}
-            className="rounded-[var(--radius-sm)] px-3 py-2 text-sm text-muted transition-colors hover:text-brand"
+            className="inline-flex items-center border border-transparent px-3 py-2 font-mono text-[12px] uppercase tracking-[0.08em] text-muted transition-colors hover:border-line hover:text-brand"
           >
             Clear
           </Link>
