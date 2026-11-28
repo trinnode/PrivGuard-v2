@@ -1,0 +1,671 @@
+// PrivGuard v2 — privacy-first incident intelligence schema
+// Design rules:
+//  1. No raw IP, email, name, or narrative hash is ever used as a cross-report key.
+//  2. Correlation uses keyed HMAC pseudonyms and keyed content fingerprints.
+//  3. Every state change is append-only (IncidentEvent / ReviewDecision / AuditLog).
+//  4. Agent output is advisory only; humans decide.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum Role {
+  STUDENT
+  RESEARCHER
+  MODERATOR
+  ADMIN
+}
+
+enum ReporterKind {
+  ANONYMOUS
+  AUTHENTICATED
+}
+
+enum IncidentStatus {
+  DRAFT
+  SUBMITTED
+  UNDER_REVIEW
+  RESOLVED
+  CLOSED
+}
+
+enum ConcealmentStatus {
+  NONE
+  REQUESTED
+  GRANTED
+  DENIED
+  REVOKED
+}
+
+enum ModerationStatus {
+  UNMODERATED
+  PENDING
+  APPROVED
+  REJECTED
+  ESCALATED
+}
+
+enum FlagType {
+  SPAM
+  DUPLICATE
+  FALSE_REPORT
+  DISTRESS
+  UNSAFE_DISCLOSURE
+  NEEDS_REVIEW
+  OTHER
+}
+
+enum FlagStatus {
+  OPEN
+  INVESTIGATING
+  RESOLVED
+  DISMISSED
+}
+
+enum EventType {
+  CREATED
+  EDITED
+  STATUS_CHANGED
+  CONCEALMENT_REQUESTED
+  CONCEALMENT_GRANTED
+  CONCEALMENT_DENIED
+  CONCEALMENT_REVOKED
+  FLAGGED
+  ASSIGNED
+  NOTE_ADDED
+  EXPORTED
+  MERGED
+  AGENT_REVIEWED
+  DELETED
+}
+
+enum EventVisibility {
+  INTERNAL
+  REPORTER_VISIBLE
+  BOTH
+}
+
+enum DecisionType {
+  CONCEALMENT
+  MODERATION
+  STATUS
+  ASSIGNMENT
+  MERGE
+}
+
+enum CaseStatus {
+  OPEN
+  ACTIVE
+  RESOLVED
+  CLOSED
+}
+
+enum CaseRelation {
+  MEMBER
+  DUPLICATE_OF
+  RELATED_TO
+}
+
+enum AuditEventType {
+  SIGN_IN
+  SIGN_OUT
+  FAILED_SIGN_IN
+  INCIDENT_CREATED
+  INCIDENT_VIEWED
+  INCIDENT_UPDATED
+  INCIDENT_DELETED
+  INCIDENT_EXPORTED
+  CONSENT_CHANGED
+  CONCEALMENT_CHANGED
+  AGENT_RUN
+  AGENT_VERDICT_OVERRIDE
+  ADMIN_ACTION
+  IDENTITY_LINKED
+  RATE_LIMITED
+}
+
+enum AgentRole {
+  INTAKE
+  INVESTIGATOR
+  CRITIC
+  RESEARCHER
+  FIXER
+  JUDGE
+}
+
+enum AgentRunStatus {
+  QUEUED
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+enum HumanReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  OVERRIDDEN
+}
+
+enum FindingSeverity {
+  INFO
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum AnalyticsEventType {
+  PAGE_VIEW
+  REPORT_STARTED
+  REPORT_SUBMITTED
+  REPORT_COMPLETED
+  RESOURCE_OPENED
+  FLAG_CREATED
+  AGENT_RUN_COMPLETED
+  EXPORT_CREATED
+}
+
+// ---------------------------------------------------------------------------
+// Authentication (Better Auth core schema, extended for research consent)
+// ---------------------------------------------------------------------------
+
+model User {
+  id            String   @id @default(cuid())
+  name          String
+  email         String
+  emailVerified Boolean  @default(false)
+  image         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  role               Role      @default(STUDENT)
+  institution        String?
+  consentGranted     Boolean   @default(false)
+  consentDate        DateTime?
+  anonymizeRequested Boolean   @default(false)
+
+  sessions          Session[]
+  accounts          Account[]
+  reporterIdentity  ReporterIdentity?
+  ownedIncidents    Incident[]         @relation("IncidentAccountOwner")
+  assignedIncidents Incident[]         @relation("IncidentAssignee")
+  decisions         ReviewDecision[]
+  authoredEvents    IncidentEvent[]    @relation("EventActorUser")
+  authoredNotes     IncidentNote[]     @relation("NoteAuthorUser")
+  handledFlags      IncidentFlag[]     @relation("FlagHandler")
+  ledCases          IncidentCase[]     @relation("CaseLead")
+  caseLinks         IncidentCaseLink[] @relation("CaseLinkCreator")
+  revisions         IncidentRevision[] @relation("RevisionEditorUser")
+  agentReviews      AgentRun[]         @relation("AgentRunReviewer")
+  auditLogs         AuditLog[]         @relation("AuditActorUser")
+
+  @@unique([email])
+  @@index([role])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+}
+
+// ---------------------------------------------------------------------------
+// Privacy-preserving reporter identity
+// ---------------------------------------------------------------------------
+
+model ReporterIdentity {
+  id                String       @id @default(cuid())
+  publicId          String       @unique @default(uuid())
+  alias             String       @unique
+  kind              ReporterKind @default(ANONYMOUS)
+  userId            String?      @unique
+  user              User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  // HMAC-SHA256 of the raw cookie token. Raw token is never persisted.
+  tokenHash         String?      @unique
+  consentForLinkage Boolean      @default(false)
+  createdAt         DateTime     @default(now())
+  lastSeenAt        DateTime     @default(now())
+  rotatedAt         DateTime?
+  retiredAt         DateTime?
+
+  incidents       Incident[]
+  flags           IncidentFlag[]
+  events          IncidentEvent[]    @relation("EventActorReporter")
+  notes           IncidentNote[]     @relation("NoteAuthorReporter")
+  revisions       IncidentRevision[] @relation("RevisionEditorReporter")
+  auditLogs       AuditLog[]
+  analyticsEvents AnalyticsEvent[]
+
+  @@index([kind])
+  @@index([createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Core incident domain
+// ---------------------------------------------------------------------------
+
+model Incident {
+  id             String            @id @default(cuid())
+  referenceCode  String            @unique
+  reporterId     String?
+  reporter       ReporterIdentity? @relation(fields: [reporterId], references: [id], onDelete: SetNull)
+  accountOwnerId String?
+  accountOwner   User?             @relation("IncidentAccountOwner", fields: [accountOwnerId], references: [id], onDelete: SetNull)
+
+  status            IncidentStatus    @default(SUBMITTED)
+  moderationStatus  ModerationStatus  @default(UNMODERATED)
+  concealmentStatus ConcealmentStatus @default(NONE)
+  platformCategory  String
+  platformName      String?
+  dateOfOccurrence  DateTime
+  classification    String
+  narrative         String
+  actorInvolvement  String
+  actorDescription  String?
+  severityRating    Int
+
+  evidenceKey  String?
+  evidenceName String?
+  evidenceMime String?
+  evidenceSize Int?
+
+  isAnonymous        Boolean @default(false)
+  anonymizeRequested Boolean @default(false)
+  riskScore          Int     @default(0)
+  contentHash        String
+  fingerprintVersion Int     @default(1)
+  duplicateCandidate Boolean @default(false)
+
+  assignedToId String?
+  assignedTo   User?         @relation("IncidentAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  assignedAt   DateTime?
+  caseId       String?
+  case         IncidentCase? @relation(fields: [caseId], references: [id], onDelete: SetNull)
+  slaDueAt     DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  harms           Harm[]
+  flags           IncidentFlag[]
+  events          IncidentEvent[]
+  revisions       IncidentRevision[]
+  decisions       ReviewDecision[]
+  notes           IncidentNote[]
+  tags            IncidentTag[]
+  duplicatesFrom  IncidentDuplicate[] @relation("DuplicateCanonical")
+  duplicatesOf    IncidentDuplicate[] @relation("DuplicateIncident")
+  caseLinks       IncidentCaseLink[]
+  auditLogs       AuditLog[]
+  analyticsEvents AnalyticsEvent[]
+  agentRuns       AgentRun[]
+
+  @@index([reporterId])
+  @@index([accountOwnerId])
+  @@index([contentHash])
+  @@index([status, createdAt])
+  @@index([moderationStatus, riskScore])
+  @@index([classification])
+  @@index([platformCategory])
+  @@index([dateOfOccurrence])
+}
+
+model Harm {
+  id            String   @id @default(cuid())
+  incidentId    String
+  incident      Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  harmCategory  String
+  harmType      String
+  severityScore Int
+  duration      String
+  elaboration   String?
+
+  @@index([incidentId])
+  @@index([harmCategory])
+}
+
+model IncidentFlag {
+  id              String            @id @default(cuid())
+  incidentId      String
+  incident        Incident          @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  flagType        FlagType
+  reporterId      String?
+  reporter        ReporterIdentity? @relation(fields: [reporterId], references: [id], onDelete: SetNull)
+  reason          String?
+  status          FlagStatus        @default(OPEN)
+  riskLevel       Int               @default(0)
+  source          String            @default("manual") // manual | rule | agent
+  handledById     String?
+  handledBy       User?             @relation("FlagHandler", fields: [handledById], references: [id], onDelete: SetNull)
+  resolutionNotes String?
+  createdAt       DateTime          @default(now())
+  resolvedAt      DateTime?
+
+  @@index([incidentId, status])
+  @@index([flagType])
+}
+
+model IncidentEvent {
+  id              String            @id @default(cuid())
+  incidentId      String
+  incident        Incident          @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  eventType       EventType
+  actorUserId     String?
+  actorUser       User?             @relation("EventActorUser", fields: [actorUserId], references: [id], onDelete: SetNull)
+  actorReporterId String?
+  actorReporter   ReporterIdentity? @relation("EventActorReporter", fields: [actorReporterId], references: [id], onDelete: SetNull)
+  fromValue       String?
+  toValue         String?
+  metadata        Json              @default("{}")
+  reason          String?
+  ipHash          String?
+  visibility      EventVisibility   @default(INTERNAL)
+  createdAt       DateTime          @default(now())
+
+  @@index([incidentId, createdAt])
+}
+
+model IncidentRevision {
+  id               String            @id @default(cuid())
+  incidentId       String
+  incident         Incident          @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  revisionNumber   Int
+  snapshot         Json
+  changedFields    Json              @default("[]")
+  editorUserId     String?
+  editorUser       User?             @relation("RevisionEditorUser", fields: [editorUserId], references: [id], onDelete: SetNull)
+  editorReporterId String?
+  editorReporter   ReporterIdentity? @relation("RevisionEditorReporter", fields: [editorReporterId], references: [id], onDelete: SetNull)
+  reason           String?
+  createdAt        DateTime          @default(now())
+
+  @@unique([incidentId, revisionNumber])
+}
+
+model ReviewDecision {
+  id             String           @id @default(cuid())
+  incidentId     String
+  incident       Incident         @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  decisionType   DecisionType
+  decision       String
+  rationale      String?
+  decidedById    String?
+  decidedBy      User?            @relation(fields: [decidedById], references: [id], onDelete: SetNull)
+  decidedAt      DateTime         @default(now())
+  expiresAt      DateTime?
+  isActive       Boolean          @default(true)
+  supersededById String?
+  supersededBy   ReviewDecision?  @relation("DecisionSupersession", fields: [supersededById], references: [id], onDelete: SetNull)
+  supersedes     ReviewDecision[] @relation("DecisionSupersession")
+
+  @@index([incidentId, decisionType, isActive])
+}
+
+model IncidentDuplicate {
+  id           String    @id @default(cuid())
+  canonicalId  String
+  canonical    Incident  @relation("DuplicateCanonical", fields: [canonicalId], references: [id], onDelete: Cascade)
+  duplicateId  String
+  duplicate    Incident  @relation("DuplicateIncident", fields: [duplicateId], references: [id], onDelete: Cascade)
+  score        Float
+  method       String    @default("exact_hash") // exact_hash | similarity | reporter_repeat
+  status       String    @default("candidate") // candidate | confirmed | dismissed
+  detectedAt   DateTime  @default(now())
+  reviewedById String?
+  reviewedAt   DateTime?
+  notes        String?
+
+  @@unique([canonicalId, duplicateId])
+  @@index([status])
+}
+
+model IncidentCase {
+  id        String     @id @default(cuid())
+  caseCode  String     @unique
+  summary   String?
+  status    CaseStatus @default(OPEN)
+  riskLevel Int        @default(0)
+  leadId    String?
+  lead      User?      @relation("CaseLead", fields: [leadId], references: [id], onDelete: SetNull)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  incidents Incident[]
+  links     IncidentCaseLink[]
+}
+
+model IncidentCaseLink {
+  id          String       @id @default(cuid())
+  incidentId  String
+  incident    Incident     @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  caseId      String
+  case        IncidentCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  relation    CaseRelation @default(MEMBER)
+  confidence  Float        @default(1)
+  createdById String?
+  createdBy   User?        @relation("CaseLinkCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime     @default(now())
+
+  @@unique([incidentId, caseId, relation])
+}
+
+model Tag {
+  id         String        @id @default(cuid())
+  slug       String        @unique
+  label      String
+  category   String        @default("topic")
+  isInternal Boolean       @default(true)
+  incidents  IncidentTag[]
+}
+
+model IncidentTag {
+  id         String   @id @default(cuid())
+  incidentId String
+  incident   Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  tagId      String
+  tag        Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  addedAt    DateTime @default(now())
+
+  @@unique([incidentId, tagId])
+}
+
+model IncidentNote {
+  id               String            @id @default(cuid())
+  incidentId       String
+  incident         Incident          @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  authorUserId     String?
+  authorUser       User?             @relation("NoteAuthorUser", fields: [authorUserId], references: [id], onDelete: SetNull)
+  authorReporterId String?
+  authorReporter   ReporterIdentity? @relation("NoteAuthorReporter", fields: [authorReporterId], references: [id], onDelete: SetNull)
+  body             String
+  visibility       EventVisibility   @default(INTERNAL)
+  isRedacted       Boolean           @default(false)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([incidentId, createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Agent court — advisory verdicts, human judgment is final
+// ---------------------------------------------------------------------------
+
+model AgentRun {
+  id            String            @id @default(cuid())
+  incidentId    String?
+  incident      Incident?         @relation(fields: [incidentId], references: [id], onDelete: SetNull)
+  status        AgentRunStatus    @default(QUEUED)
+  triggeredById String?
+  provider      String            @default("rules")
+  model         String            @default("deterministic-v1")
+  inputHash     String
+  startedAt     DateTime          @default(now())
+  finishedAt    DateTime?
+  durationMs    Int?
+  summary       String?
+  humanReview   HumanReviewStatus @default(PENDING)
+  reviewedById  String?
+  reviewedBy    User?             @relation("AgentRunReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt    DateTime?
+  reviewNotes   String?
+  error         String?
+
+  verdicts AgentVerdict[]
+  findings AgentFinding[]
+
+  @@index([incidentId, startedAt])
+  @@index([status])
+}
+
+model AgentVerdict {
+  id             String    @id @default(cuid())
+  runId          String
+  run            AgentRun  @relation(fields: [runId], references: [id], onDelete: Cascade)
+  role           AgentRole
+  riskScore      Int       @default(0)
+  confidence     Float     @default(0)
+  summary        String
+  recommendation String
+  output         Json      @default("{}")
+  latencyMs      Int?
+  createdAt      DateTime  @default(now())
+
+  findings AgentFinding[]
+
+  @@unique([runId, role])
+}
+
+model AgentFinding {
+  id        String          @id @default(cuid())
+  runId     String
+  run       AgentRun        @relation(fields: [runId], references: [id], onDelete: Cascade)
+  verdictId String?
+  verdict   AgentVerdict?   @relation(fields: [verdictId], references: [id], onDelete: SetNull)
+  code      String
+  severity  FindingSeverity @default(INFO)
+  message   String
+  evidence  Json            @default("{}")
+  resolved  Boolean         @default(false)
+  createdAt DateTime        @default(now())
+
+  @@index([runId, severity])
+}
+
+// ---------------------------------------------------------------------------
+// Support resources, audit, analytics
+// ---------------------------------------------------------------------------
+
+model Resource {
+  id             String   @id @default(cuid())
+  title          String   @unique
+  category       String
+  description    String
+  externalLink   String?
+  contactPhone   String?
+  relevanceTags  String?
+  incidentTypes  String?
+  harmCategories String?
+  isVisible      Boolean  @default(true)
+  order          Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([category, isVisible])
+}
+
+model AuditLog {
+  id              String            @id @default(cuid())
+  eventType       AuditEventType
+  incidentId      String?
+  incident        Incident?         @relation(fields: [incidentId], references: [id], onDelete: SetNull)
+  actorUserId     String?
+  actorUser       User?             @relation("AuditActorUser", fields: [actorUserId], references: [id], onDelete: SetNull)
+  actorReporterId String?
+  actorReporter   ReporterIdentity? @relation(fields: [actorReporterId], references: [id], onDelete: SetNull)
+  actionSummary   String?
+  ipHash          String?
+  correlationId   String?
+  before          Json              @default("{}")
+  after           Json              @default("{}")
+  createdAt       DateTime          @default(now())
+
+  @@index([eventType, createdAt])
+  @@index([incidentId])
+}
+
+model AnalyticsEvent {
+  id         String             @id @default(cuid())
+  eventType  AnalyticsEventType
+  incidentId String?
+  incident   Incident?          @relation(fields: [incidentId], references: [id], onDelete: SetNull)
+  reporterId String?
+  reporter   ReporterIdentity?  @relation(fields: [reporterId], references: [id], onDelete: SetNull)
+  // Aggregate counters only. Never store free text here.
+  payload    Json               @default("{}")
+  createdAt  DateTime           @default(now())
+
+  @@index([eventType, createdAt])
+}
+
+model DailyStat {
+  id             String   @id @default(cuid())
+  date           DateTime
+  classification String
+  platform       String
+  harmCategory   String
+  count          Int      @default(0)
+  avgSeverity    Float    @default(0)
+  concealedCount Int      @default(0)
+  flaggedCount   Int      @default(0)
+
+  @@unique([date, classification, platform, harmCategory])
+  @@index([date])
+}

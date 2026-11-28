@@ -1,0 +1,11 @@
+node_modules/
+.next/
+out/
+.env
+.env.local
+.env.*.local
+src/generated/
+*.tsbuildinfo
+.DS_Store
+coverage/
+npm-debug.log*
