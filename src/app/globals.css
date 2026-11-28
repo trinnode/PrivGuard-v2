@@ -10,6 +10,8 @@
   color-scheme: dark;
 
   --canvas: #000000;
+  --page-canvas: #000000;
+  --page-surface: #0a0a0a;
   --surface: #0a0a0a;
   --surface-sunken: #1f1f1f;
   --surface-raised: #0f0f0f;
@@ -61,6 +63,8 @@
   color-scheme: light;
 
   --canvas: #fafafa;
+  --page-canvas: #fafafa;
+  --page-surface: #ffffff;
   --surface: #ffffff;
   --surface-sunken: #f1f1f1;
   --surface-raised: #ffffff;
@@ -331,6 +335,10 @@
   /* Hero scrim, exactly as specified. */
   .scrim {
     background: linear-gradient(to top, rgba(0, 0, 0, 0.76) 0%, rgba(0, 0, 0, 0) 93.785%);
+  }
+  /* Fades the dark hero into the next section without a hard seam. */
+  .hero-blend {
+    background: linear-gradient(to bottom, transparent 0%, var(--page-surface) 100%);
   }
   .glow-blue {
     background: radial-gradient(circle at 50% 40%, rgba(82, 168, 255, 0.16), transparent 62%);

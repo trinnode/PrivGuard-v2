@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -143,9 +143,18 @@ export function MorphingHero() {
   const reduced = useReducedMotion();
   const { scrollY } = useScroll();
   const [floating, setFloating] = useState(false);
+  const lastY = useRef(0);
 
   useMotionValueEvent(scrollY, "change", (value) => {
-    setFloating(value > 90);
+    const previous = lastY.current;
+    if (value <= 100) {
+      setFloating(false);
+    } else if (value < previous - 2) {
+      setFloating(true);
+    } else if (value > previous + 2) {
+      setFloating(false);
+    }
+    lastY.current = value;
   });
 
   return (
@@ -188,6 +197,7 @@ export function MorphingHero() {
         />
         <div className="pointer-events-none absolute inset-0 bg-[#52a8ff]/[0.09] mix-blend-screen" aria-hidden="true" />
         <div className="scrim pointer-events-none absolute inset-0" aria-hidden="true" />
+        <div className="hero-blend pointer-events-none absolute bottom-0 left-0 right-0 h-56" aria-hidden="true" />
 
         <div className="absolute inset-0 z-10" aria-hidden="true">
           <Sparkles particleColor="#52a8ff" particleDensity={26} speed={0.5} />
