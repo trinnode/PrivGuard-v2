@@ -19,9 +19,9 @@ const toneClass: Record<BadgeTone, string> = {
 export interface TimelineEvent {
   id: string;
   title: string;
-  /** Pre-formatted, human-readable date string. */
+  /** Date string already formatted for people. */
   date: string;
-  /** Machine-readable ISO date for the underlying `<time>` element. */
+  /** ISO date for the underlying `<time>` element. */
   dateTime?: string;
   description?: string;
   icon?: LucideIcon;

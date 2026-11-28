@@ -12,15 +12,14 @@ import {
   setConcealment,
   setStatus,
 } from "@/app/actions/moderation";
-import { requestCourtRun as requestCourtRunFromCourt } from "@/app/actions/court";
 import { requestConcealmentAction } from "@/app/actions/incidents";
 import { flagOptions } from "@/components/app/filter-options";
 import { SubmitButton } from "@/components/app/submit-button";
 
 /**
- * All moderation/court mutations live in server actions owned by another
- * agent. We send both the stable id and the human reference so either can be
- * used to locate the record, plus small aliases for the decision value.
+ * Moderation mutations live in server actions. Both the stable id and the
+ * human reference are sent so either can locate the record, plus small
+ * aliases for the decision value.
  */
 function HiddenIncident({ incidentId, referenceCode }: { incidentId: string; referenceCode: string }) {
   return (
@@ -169,7 +168,7 @@ export function AssignmentForm({
   );
 }
 
-/** Reporter notes are intentionally separate from the staff-only note action. */
+/** Reporter notes are separate from the note action for staff. */
 async function addReporterNote(formData: FormData): Promise<void> {
   "use server";
   const viewer = await requireViewer();
@@ -324,68 +323,6 @@ export function ResolveFlagForm({
         maxLength={500}
       />
       <SubmitButton variant="quiet">Resolve</SubmitButton>
-    </form>
-  );
-}
-
-export function RequestCourtRunForm({
-  incidentId,
-  referenceCode,
-}: {
-  incidentId: string;
-  referenceCode: string;
-}) {
-  return (
-    <form action={requestCourtRunFromCourt}>
-      <HiddenIncident incidentId={incidentId} referenceCode={referenceCode} />
-      <SubmitButton variant="secondary">Request agent review</SubmitButton>
-    </form>
-  );
-}
-
-export function HumanReviewForm({
-  runId,
-  incidentId,
-  referenceCode,
-  current,
-}: {
-  runId: string;
-  incidentId: string | null;
-  referenceCode: string;
-  current: string;
-}) {
-  return (
-    <form action={addNote} className="space-y-3">
-      <input type="hidden" name="runId" value={runId} />
-      {incidentId ? <input type="hidden" name="incidentId" value={incidentId} /> : null}
-      <input type="hidden" name="referenceCode" value={referenceCode} />
-      <input type="hidden" name="reference" value={referenceCode} />
-      <input type="hidden" name="visibility" value="INTERNAL" />
-      <div>
-        <label className="label" htmlFor={`review-${runId}`}>
-          Human decision
-        </label>
-        <select className="input font-mono text-[13px]" id={`review-${runId}`} name="humanReview" defaultValue={current}>
-          <option value="PENDING">Pending review</option>
-          <option value="APPROVED">Approve advisory recommendation</option>
-          <option value="REJECTED">Reject advisory recommendation</option>
-          <option value="OVERRIDDEN">Override with own decision</option>
-        </select>
-      </div>
-      <div>
-        <label className="label" htmlFor={`review-notes-${runId}`}>
-          Review notes / rationale
-        </label>
-        <textarea
-          id={`review-notes-${runId}`}
-          name="body"
-          className="input min-h-24 resize-y font-mono text-[13px]"
-          maxLength={4000}
-          placeholder="Record why you accepted or overrode the advisory output."
-          required
-        />
-      </div>
-      <SubmitButton pendingLabel="Recording…">Record human review</SubmitButton>
     </form>
   );
 }

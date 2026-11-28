@@ -13,18 +13,11 @@ import {
   Users,
 } from "lucide-react";
 import { MarketingHeader, VChip } from "@/components/darktech";
-import {
-  AGENT_ROLES,
-  Container,
-  RoleCard,
-  SectionHeading,
-  SectionLabel,
-  SiteFooter,
-} from "@/components/report/site-chrome";
+import { Container, SectionHeading, SectionLabel, SiteFooter } from "@/components/report/site-chrome";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "Why PrivGuard exists, how privacy is protected, and how the supervised agent court is governed.",
+  description: "Why PrivGuard exists, how privacy is protected, and how review decisions are recorded.",
 };
 
 const principles = [
@@ -40,8 +33,8 @@ const principles = [
   },
   {
     icon: Scale,
-    title: "Machines advise, people decide",
-    body: "Automated analysis can organise and question information. It cannot make a final judgement about a person or their credibility.",
+    title: "People decide",
+    body: "A trained reviewer makes the final judgement. Automated checks only flag possible duplicates or missing detail.",
   },
   {
     icon: HeartHandshake,
@@ -54,7 +47,7 @@ const privacyPoints = [
   {
     icon: EyeOff,
     title: "Anonymous by default path",
-    body: "You can submit without signing in. The report is bound to a private reporter token that only you hold — there is no email address to find you by.",
+    body: "You can submit without signing in. The report is bound to a private reporter token that only you hold. There is no email address to find you by.",
   },
   {
     icon: LockKeyhole,
@@ -69,7 +62,7 @@ const privacyPoints = [
   {
     icon: Building2,
     title: "Bounded, audited access",
-    body: "Access is role-based and logged. Every view, change and agent run leaves an audit entry that a moderator can examine.",
+    body: "Access is role based and logged. Every view and change leaves an audit entry that a moderator can examine.",
   },
 ] as const;
 
@@ -88,7 +81,7 @@ export default function AboutPage() {
               <h1 className="headline-fluid mt-7">
                 A research project about making digital harm visible — safely.
               </h1>
-              <p className="mt-7 max-w-[760px] text-[16px] leading-relaxed text-[#e7e7e7]">
+              <p className="mt-7 max-w-[760px] text-[16px] leading-relaxed text-muted">
                 PrivGuard is a privacy-preserving incident intelligence platform. It helps people document violations of
                 their digital privacy and helps institutions understand patterns they would otherwise never see.
               </p>
@@ -111,8 +104,8 @@ export default function AboutPage() {
           <Container>
             <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
               <div className="card-raised p-8 sm:p-10">
-                <GraduationCap className="h-7 w-7 text-white" strokeWidth={1.6} aria-hidden="true" />
-                <p className="mt-10 font-display text-2xl font-medium leading-snug tracking-[-0.03em] text-white">
+                <GraduationCap className="h-7 w-7 text-ink-strong" strokeWidth={1.6} aria-hidden="true" />
+                <p className="mt-10 font-display text-2xl font-medium leading-snug tracking-[-0.03em] text-ink-strong">
                   Built in the context of a Nigerian university community.
                 </p>
                 <p className="mt-5 text-sm leading-relaxed text-muted">
@@ -136,15 +129,15 @@ export default function AboutPage() {
                 />
                 <div className="mt-10 grid gap-4 sm:grid-cols-2">
                   <div className="card p-6">
-                    <p className="font-mono text-3xl text-white">01</p>
-                    <h3 className="mt-6 font-display text-base font-medium tracking-[-0.02em] text-white">Record it</h3>
+                    <p className="font-mono text-3xl text-ink-strong">01</p>
+                    <h3 className="mt-6 font-display text-base font-medium tracking-[-0.02em] text-ink-strong">Record it</h3>
                     <p className="mt-2 text-sm leading-relaxed text-muted">
                       Give someone a safe, structured place to write down what happened.
                     </p>
                   </div>
                   <div className="card p-6">
-                    <p className="font-mono text-3xl text-white">02</p>
-                    <h3 className="mt-6 font-display text-base font-medium tracking-[-0.02em] text-white">Connect it</h3>
+                    <p className="font-mono text-3xl text-ink-strong">02</p>
+                    <h3 className="mt-6 font-display text-base font-medium tracking-[-0.02em] text-ink-strong">Connect it</h3>
                     <p className="mt-2 text-sm leading-relaxed text-muted">
                       Compare incidents without exposing the people behind them.
                     </p>
@@ -169,10 +162,10 @@ export default function AboutPage() {
                 return (
                   <article key={principle.title} className="card flex gap-6 p-7">
                     <span className="grid h-10 w-10 shrink-0 place-items-center border border-line bg-canvas">
-                      <Icon className="h-5 w-5 text-white" strokeWidth={1.7} aria-hidden="true" />
+                      <Icon className="h-5 w-5 text-ink-strong" strokeWidth={1.7} aria-hidden="true" />
                     </span>
                     <div>
-                      <h3 className="font-display text-base font-medium tracking-[-0.02em] text-white">
+                      <h3 className="font-display text-base font-medium tracking-[-0.02em] text-ink-strong">
                         {principle.title}
                       </h3>
                       <p className="mt-3 text-sm leading-relaxed text-muted">{principle.body}</p>
@@ -197,8 +190,8 @@ export default function AboutPage() {
                 <div className="card mt-10 p-6">
                   <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">A useful distinction</p>
                   <p className="mt-4 text-sm leading-relaxed text-muted">
-                    A <strong className="font-medium text-white">reference code</strong> helps a reviewer find a case. A{" "}
-                    <strong className="font-medium text-white">private reporter token</strong> proves that the case is
+                    A <strong className="font-medium text-ink-strong">reference code</strong> helps a reviewer find a case. A{" "}
+                    <strong className="font-medium text-ink-strong">private reporter token</strong> proves that the case is
                     yours. They are not the same thing, and neither is an email address.
                   </p>
                 </div>
@@ -208,8 +201,8 @@ export default function AboutPage() {
                   const Icon = point.icon;
                   return (
                     <article key={point.title} className="card p-7">
-                      <Icon className="h-5 w-5 text-white" strokeWidth={1.7} aria-hidden="true" />
-                      <h3 className="mt-8 font-display text-base font-medium tracking-[-0.02em] text-white">
+                      <Icon className="h-5 w-5 text-ink-strong" strokeWidth={1.7} aria-hidden="true" />
+                      <h3 className="mt-8 font-display text-base font-medium tracking-[-0.02em] text-ink-strong">
                         {point.title}
                       </h3>
                       <p className="mt-3 text-sm leading-relaxed text-muted">{point.body}</p>
@@ -226,34 +219,29 @@ export default function AboutPage() {
           <Container>
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
               <SectionHeading
-                label="Agent court governance"
-                title={<>Structured disagreement, supervised by people.</>}
-                intro="The court is deliberately composed of different perspectives. Intake and Investigation organise facts; Critic pushes back; Researcher and Fixer find support and action; Judge writes a synthesis that a human reviewer may accept, question or override."
+                label="Review governance"
+                title={<>Clear rules, recorded decisions.</>}
+                intro="Every report follows the same review path. A moderator checks the record, records a decision and leaves a note. Nothing changes without that recorded decision."
               />
-              <VChip status="warn">advisory only</VChip>
+              <VChip status="pass">people decide</VChip>
             </div>
-            <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {AGENT_ROLES.map((role, index) => (
-                <RoleCard key={role.short} role={role} index={index} />
-              ))}
-            </div>
-            <div className="mt-8 grid gap-4 md:grid-cols-3">
+            <div className="mt-12 grid gap-4 md:grid-cols-3">
               <div className="card p-6">
                 <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">Rule 01</p>
                 <p className="mt-4 text-sm leading-relaxed text-ink">
-                  An agent suggestion cannot reject, conceal or reveal anything by itself.
+                  A duplicate flag raises a question. It never rejects a report by itself.
                 </p>
               </div>
               <div className="card p-6">
                 <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">Rule 02</p>
                 <p className="mt-4 text-sm leading-relaxed text-ink">
-                  Every agent run and human override is recorded in an audit trail.
+                  Every status change, concealment decision and note is recorded in the case history.
                 </p>
               </div>
               <div className="card p-6">
                 <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">Rule 03</p>
                 <p className="mt-4 text-sm leading-relaxed text-ink">
-                  A person can ask for concealment; a person decides whether it is granted.
+                  A person can ask for concealment. A person decides whether it is granted.
                 </p>
               </div>
             </div>
@@ -267,7 +255,7 @@ export default function AboutPage() {
               <div className="flex items-start gap-4">
                 <HeartHandshake className="mt-0.5 h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
                 <div>
-                  <h2 className="font-display text-xl font-medium tracking-[-0.03em] text-white">
+                  <h2 className="font-display text-xl font-medium tracking-[-0.03em] text-ink-strong">
                     Need support rather than a form?
                   </h2>
                   <p className="mt-2 text-sm leading-relaxed text-muted">

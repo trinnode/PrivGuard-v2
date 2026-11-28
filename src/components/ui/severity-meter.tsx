@@ -6,7 +6,7 @@ import { cn } from "./cn";
 export type FindingSeverityValue = keyof typeof findingSeverityConfig;
 
 /* Square tracks. Fills are restricted to grayscale, #52a8ff blue and #62c073
- * green — no other hues enter the meter. */
+ * green. No other hues enter the meter. */
 const toneFill: Record<BadgeTone, string> = {
   neutral: "bg-muted",
   brand: "bg-brand",
@@ -43,9 +43,9 @@ export interface SeverityMeterProps {
 }
 
 /**
- * Four labelled square segments plus an explicit text value. A screen-reader
- * user and a colour-blind user both get the severity from the label, never
- * from hue alone.
+ * Four labelled square segments plus an explicit text value. A person using a
+ * screen reader and a person with colour blindness both get the severity from
+ * the label, never from hue alone.
  */
 export function SeverityMeter({
   severity,

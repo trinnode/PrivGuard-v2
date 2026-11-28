@@ -144,7 +144,7 @@ export default async function DashboardPage() {
             {
               value: formatCompact(openFlags),
               unit: "open",
-              sub: viewer.isAdmin ? "Agent flags awaiting resolution" : "Flags on my reports awaiting resolution",
+              sub: viewer.isAdmin ? "Flags awaiting resolution" : "Flags on my reports awaiting resolution",
             },
           ]}
         />
@@ -198,7 +198,7 @@ export default async function DashboardPage() {
             <TrendingUp size={15} className="shrink-0 text-brand" aria-hidden="true" />
             <span className="data-row leading-relaxed">
               <span className="data-strong text-brand">{atRisk}</span> report(s) currently carry elevated risk or a
-              duplicate signal. Agents only advise — reviewers decide.
+              duplicate signal. Reviewers decide what happens next.
             </span>
           </div>
         </Card>

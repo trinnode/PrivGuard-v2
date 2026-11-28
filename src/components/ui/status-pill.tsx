@@ -8,7 +8,7 @@ export type IncidentStatusValue = keyof typeof statusConfig;
 export interface StatusPillProps
   extends Omit<BadgeProps, "tone" | "children"> {
   status: IncidentStatusValue;
-  /** Override the human-readable label from the shared config. */
+  /** Override the label shown to people from the shared config. */
   label?: string;
   /** Show the small status dot. Defaults to `true`. */
   showDot?: boolean;

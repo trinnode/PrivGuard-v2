@@ -27,7 +27,7 @@ export interface DataTableProps<T> {
   rowKey: (row: T) => string;
   sort?: DataTableSort | null;
   onSort?: (key: string) => void;
-  /** Custom zero-state; falls back to a standard `EmptyState`. */
+  /** Custom empty state; falls back to a standard `EmptyState`. */
   empty?: ReactNode;
   className?: string;
 }
@@ -119,7 +119,7 @@ export function DataTable<T>({
             data.map((row) => (
               <tr
                 key={rowKey(row)}
-                className="border-b border-line transition-colors duration-150 last:border-0 hover:bg-white/[0.03]"
+                className="border-b border-line transition-colors duration-150 last:border-0 hover:bg-ink/[0.04]"
               >
                 {columns.map((column) => (
                   <td

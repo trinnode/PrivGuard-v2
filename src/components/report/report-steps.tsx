@@ -88,16 +88,16 @@ function Field({
 }
 
 /* -------------------------------------------------------------------------- */
-/* Step 1 — What happened                                                     */
+/* Step 1. What happened                                                      */
 /* -------------------------------------------------------------------------- */
 
 export function StepOne({ errors, today }: { errors: FieldErrors; today: string }) {
   return (
     <div className="space-y-8">
       <div>
-        <h2 className="font-display text-2xl font-medium tracking-[-0.03em] text-white">What happened?</h2>
+        <h2 className="font-display text-2xl font-medium tracking-[-0.03em] text-ink-strong">What happened?</h2>
         <p className="mt-3 text-sm leading-relaxed text-muted">
-          Start with the basics. If you are not sure about a detail, leave it general — this is not a test.
+          Start with the basics. If you are not sure about a detail, leave it general. This is not a test.
         </p>
       </div>
 
@@ -121,7 +121,7 @@ export function StepOne({ errors, today }: { errors: FieldErrors; today: string 
             </option>
             {PLATFORM_CATEGORIES.map((item) => (
               <option key={item.value} value={item.value}>
-                {item.label} — {item.detail}
+                {item.label}, {item.detail}
               </option>
             ))}
           </select>
@@ -221,7 +221,7 @@ export function StepOne({ errors, today }: { errors: FieldErrors; today: string 
 }
 
 /* -------------------------------------------------------------------------- */
-/* Step 2 — Impact                                                            */
+/* Step 2. Impact                                                             */
 /* -------------------------------------------------------------------------- */
 
 export function StepTwo({
@@ -246,7 +246,7 @@ export function StepTwo({
   return (
     <div className="space-y-9">
       <div>
-        <h2 className="font-display text-2xl font-medium tracking-[-0.03em] text-white">How did it affect you?</h2>
+        <h2 className="font-display text-2xl font-medium tracking-[-0.03em] text-ink-strong">How did it affect you?</h2>
         <p className="mt-3 text-sm leading-relaxed text-muted">
           Write in your own words. A few sentences are enough. Leave out any name or detail you do not want to record.
         </p>
@@ -257,7 +257,7 @@ export function StepTwo({
           <div className="flex items-start gap-3">
             <HeartHandshake className="mt-0.5 h-5 w-5 shrink-0 text-ink" aria-hidden="true" />
             <div>
-              <h3 className="font-display text-sm font-medium tracking-[-0.02em] text-white">
+              <h3 className="font-display text-sm font-medium tracking-[-0.02em] text-ink-strong">
                 It sounds like this has been very painful. Help is available now.
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-muted">
@@ -266,7 +266,7 @@ export function StepTwo({
               </p>
               <a
                 href="https://findahelpline.com/"
-                className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-brand transition-colors hover:text-white"
+                className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-brand transition-colors hover:text-ink-strong"
               >
                 Find a confidential helpline
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -296,7 +296,7 @@ export function StepTwo({
       </Field>
 
       <fieldset aria-describedby={errors.harms ? "harms-error" : "harms-help"}>
-        <legend className="font-display text-base font-medium tracking-[-0.02em] text-white">
+        <legend className="font-display text-base font-medium tracking-[-0.02em] text-ink-strong">
           Choose any effects that apply
         </legend>
         <p id="harms-help" className="help">
@@ -309,7 +309,7 @@ export function StepTwo({
             const harms = harmsByType(type);
             return (
               <div key={type}>
-                <h3 className="font-display text-sm font-medium tracking-[-0.02em] text-white">{group.title}</h3>
+                <h3 className="font-display text-sm font-medium tracking-[-0.02em] text-ink-strong">{group.title}</h3>
                 <p className="mt-1 text-xs text-muted">{group.detail}</p>
                 <div className="mt-4 grid gap-2.5 lg:grid-cols-2">
                   {harms.map((harm) => {
@@ -350,12 +350,12 @@ export function StepTwo({
                               >
                                 {SEVERITY_LEVELS.map((level) => (
                                   <option key={level.value} value={level.value}>
-                                    {level.label} — {level.detail}
+                                    {level.label}, {level.detail}
                                   </option>
                                 ))}
                               </select>
                               <span className="mt-1 block text-[0.68rem] text-muted">
-                                Starts at Moderate — change it if needed.
+                                Starts at Moderate. Change it if needed.
                               </span>
                             </label>
                             <label className="block">
@@ -417,7 +417,7 @@ export function StepTwo({
 }
 
 /* -------------------------------------------------------------------------- */
-/* Step 3 — Safety & evidence                                                 */
+/* Step 3. Safety and evidence                                                */
 /* -------------------------------------------------------------------------- */
 
 export function StepThree({
@@ -442,7 +442,7 @@ export function StepThree({
   return (
     <div className="space-y-9">
       <div>
-        <h2 className="font-display text-2xl font-medium tracking-[-0.03em] text-white">Safety and evidence</h2>
+        <h2 className="font-display text-2xl font-medium tracking-[-0.03em] text-ink-strong">Safety and evidence</h2>
         <p className="mt-3 text-sm leading-relaxed text-muted">
           Decide how much of you is attached to this report. You can change your mind before you submit.
         </p>
@@ -484,15 +484,15 @@ export function StepThree({
 
       <div>
         <div className="flex items-center gap-2">
-          <Paperclip className="h-4 w-4 text-white" aria-hidden="true" />
-          <h3 className="font-display text-base font-medium tracking-[-0.02em] text-white">
-            Evidence — describe, do not upload
+          <Paperclip className="h-4 w-4 text-ink-strong" aria-hidden="true" />
+          <h3 className="font-display text-base font-medium tracking-[-0.02em] text-ink-strong">
+            Evidence. Describe it, do not upload it.
           </h3>
         </div>
         <div className="mt-4 flex items-start gap-3 border border-brand/30 bg-brand-soft p-4">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
           <p className="text-sm leading-relaxed text-ink">
-            This form records only a file&apos;s <strong className="font-medium text-white">name, type and size</strong>. The file
+            This form records only a file&apos;s <strong className="font-medium text-ink-strong">name, type and size</strong>. The file
             itself is not sent from your device. Do not put sensitive content in the filename.
           </p>
         </div>
@@ -501,7 +501,7 @@ export function StepThree({
           htmlFor="evidenceFiles"
           className="mt-5 flex cursor-pointer flex-col items-center justify-center gap-2 border border-dashed border-line-strong bg-sunken px-5 py-9 text-center transition-colors hover:border-brand focus-within:border-brand focus-within:ring-2 focus-within:ring-focus"
         >
-          <Upload className="h-5 w-5 text-white" aria-hidden="true" />
+          <Upload className="h-5 w-5 text-ink-strong" aria-hidden="true" />
           <span className="text-sm font-medium text-ink">Choose one file to reference</span>
           <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
             Images and PDFs · metadata only · optional
@@ -553,7 +553,7 @@ export function StepThree({
             <CircleAlert className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>
               {errors.evidenceSize
-                ? "The referenced file is too large. Only files up to 256 KB can be recorded — remove it to continue."
+                ? "The referenced file is too large. Only files up to 256 KB can be recorded. Remove it to continue."
                 : "Check the referenced file details and try again."}
             </span>
           </p>

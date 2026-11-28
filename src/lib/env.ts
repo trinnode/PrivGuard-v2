@@ -11,16 +11,6 @@ const serverSchema = z.object({
   IDENTITY_SECRET: secret,
   FINGERPRINT_SECRET: secret,
   AUDIT_IP_SALT: secret,
-  AGENT_LLM_PROVIDER: z.enum(["none", "openai", "anthropic", "gemini"]).default("none"),
-  AGENT_LLM_MODEL: z.string().default(""),
-  AGENT_LLM_API_KEY: z.string().default(""),
-  AGENT_LLM_BASE_URL: z.string().default(""),
-  AGENT_LLM_TIMEOUT_MS: z.coerce.number().int().positive().default(12000),
-  AGENT_RULES_FIRST: z
-    .enum(["true", "false"])
-    .default("true")
-    .transform((v) => v === "true"),
-  AGENT_MAX_FINDINGS: z.coerce.number().int().min(1).max(20).default(8),
   MAX_EVIDENCE_BYTES: z.coerce.number().int().positive().default(262144),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 });

@@ -33,12 +33,12 @@ const axisTick = {
   fontFamily: '"Geist Mono", monospace',
 };
 const tooltipStyle = {
-  background: "#0a0a0a",
-  border: "1px solid rgba(255, 255, 255, 0.28)",
+  background: "var(--surface)",
+  border: "1px solid var(--line-strong)",
   borderRadius: 0,
   fontSize: 12,
   fontFamily: '"Geist Mono", monospace',
-  color: "#ededed",
+  color: "var(--ink)",
   boxShadow: "0 16px 48px rgba(0, 0, 0, 0.8)",
 };
 
@@ -62,7 +62,7 @@ export function TrendAreaChart({ data }: { data: TrendPoint[] }) {
               <stop offset="100%" stopColor={ACTIVE} stopOpacity={0.02} />
             </linearGradient>
           </defs>
-          <CartesianGrid strokeDasharray="2 4" stroke="#ffffff14" vertical={false} />
+          <CartesianGrid strokeDasharray="2 4" stroke="var(--line)" vertical={false} />
           <XAxis dataKey="label" tick={axisTick} axisLine={false} tickLine={false} interval="preserveStartEnd" />
           <YAxis tick={axisTick} axisLine={false} tickLine={false} allowDecimals={false} />
           <Tooltip contentStyle={tooltipStyle} />
@@ -98,10 +98,10 @@ export function CategoryBarChart({ data }: { data: CategoryPoint[] }) {
     <div role="img" className="h-60 w-full" aria-label="Category distribution">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -18 }}>
-          <CartesianGrid strokeDasharray="2 4" stroke="#ffffff14" vertical={false} />
+          <CartesianGrid strokeDasharray="2 4" stroke="var(--line)" vertical={false} />
           <XAxis dataKey="label" tick={axisTick} axisLine={false} tickLine={false} />
           <YAxis tick={axisTick} axisLine={false} tickLine={false} allowDecimals={false} />
-          <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "#1f1f1f" }} />
+          <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "var(--surface-sunken)" }} />
           <Bar dataKey="count" name="Reports" radius={0} maxBarSize={48}>
             {data.map((entry, index) => (
               <Cell key={`${entry.label}-${index}`} fill={entry.color ?? chartPalette[index % chartPalette.length] ?? ACTIVE} />
@@ -130,7 +130,7 @@ export function CategoryDonutChart({ data }: { data: CategoryPoint[] }) {
             innerRadius={48}
             outerRadius={76}
             paddingAngle={2}
-            stroke="#0a0a0a"
+            stroke="var(--surface)"
             strokeWidth={2}
           >
             {data.map((entry, index) => (

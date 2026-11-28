@@ -112,7 +112,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
             Password
           </label>
           {!isSignUp ? (
-            <Link href="/track" className="font-mono text-[11px] uppercase tracking-[0.08em] text-brand transition-colors hover:text-white">
+            <Link href="/track" className="font-mono text-[11px] uppercase tracking-[0.08em] text-brand transition-colors hover:text-ink-strong">
               Lost access?
             </Link>
           ) : null}
@@ -132,7 +132,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
           <button
             type="button"
             onClick={() => setShowPassword((visible) => !visible)}
-            className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted transition-colors hover:text-ink-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
             aria-label={showPassword ? "Hide password" : "Show password"}
           >
             {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
@@ -159,7 +159,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
 
       <p className="text-center text-sm text-muted">
         {isSignUp ? "Already have an account? " : "New to PrivGuard? "}
-        <Link href={isSignUp ? "/sign-in" : "/sign-up"} className="font-medium text-brand transition-colors hover:text-white">
+        <Link href={isSignUp ? "/sign-in" : "/sign-up"} className="font-medium text-brand transition-colors hover:text-ink-strong">
           {isSignUp ? "Sign in" : "Create one"}
         </Link>
       </p>

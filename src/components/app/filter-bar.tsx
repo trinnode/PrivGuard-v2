@@ -10,7 +10,7 @@ export type FilterField = {
   placeholder?: string;
 };
 
-/** Plain GET form — no client JS, so filters are shareable and crawlable. */
+/** Plain GET form. No client JS, so filters are shareable and crawlable. */
 export function FilterBar({
   action,
   q,

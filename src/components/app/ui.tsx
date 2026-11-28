@@ -8,10 +8,10 @@ import {
   findingSeverityConfig,
   moderationConfig,
   statusConfig,
+  type SeverityKey,
 } from "@/lib/constants";
 import type {
   ConcealmentStatus,
-  FindingSeverity,
   FlagType,
   IncidentStatus,
   ModerationStatus,
@@ -19,7 +19,7 @@ import type {
 
 type Tone = "neutral" | "brand" | "accent" | "success" | "warning" | "danger" | "info";
 
-/* Closed tone map — the only accents are #52a8ff (active) and #62c073 (success). */
+/* Closed tone map. The only accents are #52a8ff (active) and #62c073 (success). */
 const toneToChip: Record<Tone, ChipStatus> = {
   neutral: "neutral",
   brand: "active",
@@ -63,7 +63,7 @@ export function FlagBadge({ type }: { type: FlagType }) {
   return <ToneBadge tone={config.tone}>{config.label}</ToneBadge>;
 }
 
-export function SeverityBadge({ severity }: { severity: FindingSeverity }) {
+export function SeverityBadge({ severity }: { severity: SeverityKey }) {
   const config = findingSeverityConfig[severity];
   return <ToneBadge tone={config.tone}>{config.label}</ToneBadge>;
 }

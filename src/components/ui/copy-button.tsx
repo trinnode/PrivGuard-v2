@@ -12,7 +12,7 @@ export interface CopyButtonProps {
   className?: string;
 }
 
-/** Small square icon-only button that copies `value` and confirms inline. */
+/** Small square button with an icon that copies `value` and confirms in place. */
 export function CopyButton({
   value,
   label = "value",

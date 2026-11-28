@@ -49,11 +49,11 @@ function PageHead({
 }) {
   return (
     <header className="mb-7 border-b border-[var(--line)] pb-7">
-      {eyebrow ? <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.18em] text-[#52a8ff]">{eyebrow}</p> : null}
-      <h1 className="font-display text-[clamp(30px,4vw,46px)] font-medium leading-[1.04] tracking-[-0.04em] text-white">
+      {eyebrow ? <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.18em] text-brand">{eyebrow}</p> : null}
+      <h1 className="font-display text-[clamp(30px,4vw,46px)] font-medium leading-[1.04] tracking-[-0.04em] text-ink-strong">
         {title}
       </h1>
-      {description ? <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#999999]">{description}</p> : null}
+      {description ? <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">{description}</p> : null}
     </header>
   );
 }
@@ -78,9 +78,9 @@ function Panel({
       {title ? (
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--line)] px-5 py-4">
           <div>
-            <h2 className="font-display text-[17px] font-medium tracking-[-0.03em] text-white">{title}</h2>
+            <h2 className="font-display text-[17px] font-medium tracking-[-0.03em] text-ink-strong">{title}</h2>
             {description ? (
-              <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.12em] text-[#999999]">{description}</p>
+              <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.12em] text-muted">{description}</p>
             ) : null}
           </div>
           {action ? <div className="shrink-0">{action}</div> : null}
@@ -94,8 +94,8 @@ function Panel({
 function DataRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="grid gap-1 border-b border-[var(--line)] py-3 last:border-0 sm:grid-cols-[168px_1fr] sm:gap-4">
-      <dt className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#999999]">{label}</dt>
-      <dd className="data-row min-w-0 text-white">{children}</dd>
+      <dt className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">{label}</dt>
+      <dd className="data-row min-w-0 text-ink-strong">{children}</dd>
     </div>
   );
 }
@@ -117,10 +117,10 @@ function ConsentRow({
     <div className="flex flex-wrap items-start justify-between gap-5 border-b border-[var(--line)] py-5 last:border-0">
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-3">
-          <p className="font-display text-[15px] font-medium tracking-[-0.02em] text-white">{title}</p>
+          <p className="font-display text-[15px] font-medium tracking-[-0.02em] text-ink-strong">{title}</p>
           <VChip status={enabled ? "pass" : "neutral"}>{enabled ? "Enabled" : "Off"}</VChip>
         </div>
-        <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#999999]">{description}</p>
+        <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">{description}</p>
       </div>
       <form action={updateConsent}>
         <input type="hidden" name="field" value={field} />
@@ -160,9 +160,9 @@ export default async function PrivacySettingsPage({
       />
 
       {rotated ? (
-        <div className="mb-6 flex items-start gap-3 border border-[#62c073] bg-[#0a0a0a] px-4 py-4">
-          <CheckCircle2 size={17} className="mt-0.5 shrink-0 text-[#62c073]" aria-hidden="true" />
-          <p className="data-row text-white">
+        <div className="mb-6 flex items-start gap-3 border border-success bg-surface px-4 py-4">
+          <CheckCircle2 size={17} className="mt-0.5 shrink-0 text-success" aria-hidden="true" />
+          <p className="data-row text-ink-strong">
             Your pseudonym has been rotated. The previous alias is retired and can no longer be used to access reports.
           </p>
         </div>
@@ -173,16 +173,16 @@ export default async function PrivacySettingsPage({
           title="Your pseudonymous identity"
           description="This is how reports appear to reviewers"
           className="xl:col-span-2"
-          action={<Fingerprint size={18} className="text-[#52a8ff]" aria-hidden="true" />}
+          action={<Fingerprint size={18} className="text-brand" aria-hidden="true" />}
         >
           <div className="mb-5 grid gap-px border border-[var(--line)] bg-[var(--line)] sm:grid-cols-2">
-            <div className="bg-[#0a0a0a] p-4">
+            <div className="bg-surface p-4">
               <p className="label">Alias</p>
-              <p className="data-row mt-2 break-all text-white">{identity?.alias ?? "Not yet issued"}</p>
+              <p className="data-row mt-2 break-all text-ink-strong">{identity?.alias ?? "Not yet issued"}</p>
             </div>
-            <div className="bg-[#0a0a0a] p-4">
+            <div className="bg-surface p-4">
               <p className="label">Public ID</p>
-              <p className="data-row mt-2 break-all text-white" title={identity?.publicId}>
+              <p className="data-row mt-2 break-all text-ink-strong" title={identity?.publicId}>
                 {identity?.publicId ?? "—"}
               </p>
             </div>
@@ -192,7 +192,7 @@ export default async function PrivacySettingsPage({
             <DataRow label="Issued">{formatDate(identity?.createdAt)}</DataRow>
             <DataRow label="Last seen">{formatDate(identity?.lastSeenAt)}</DataRow>
             <DataRow label="Retired">
-              {identity?.retiredAt ? <span className="text-white">{formatDate(identity.retiredAt)}</span> : "No"}
+              {identity?.retiredAt ? <span className="text-ink-strong">{formatDate(identity.retiredAt)}</span> : "No"}
             </DataRow>
           </dl>
           <p className="data-row mt-5 border-t border-[var(--line)] pt-5 leading-relaxed">
@@ -201,7 +201,7 @@ export default async function PrivacySettingsPage({
           </p>
         </Panel>
 
-        <Panel title="Data rights" description="What you can request" action={<LockKeyhole size={17} className="text-[#52a8ff]" aria-hidden="true" />}>
+        <Panel title="Data rights" description="What you can request" action={<LockKeyhole size={17} className="text-brand" aria-hidden="true" />}>
           <ul className="space-y-4">
             {[
               { label: "Access", body: "Report reference codes and your pseudonym are visible in “My reports”." },
@@ -210,8 +210,8 @@ export default async function PrivacySettingsPage({
               { label: "Fresh start", body: "Rotate your pseudonym to retire the current one." },
             ].map((item) => (
               <li key={item.label} className="border-b border-[var(--line)] pb-4 last:border-0">
-                <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-white">{item.label}</p>
-                <p className="data-row mt-1 text-[#999999]">{item.body}</p>
+                <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-strong">{item.label}</p>
+                <p className="data-row mt-1 text-muted">{item.body}</p>
               </li>
             ))}
           </ul>
@@ -250,10 +250,10 @@ export default async function PrivacySettingsPage({
       </Panel>
 
       <Panel title="Rotate pseudonym" description="A fresh alias with important consequences" className="mt-5">
-        <div className="mb-5 flex items-start gap-3 border border-[var(--line-strong)] bg-[#0a0a0a] px-4 py-4">
-          <AlertTriangle size={17} className="mt-0.5 shrink-0 text-white" aria-hidden="true" />
+        <div className="mb-5 flex items-start gap-3 border border-[var(--line-strong)] bg-surface px-4 py-4">
+          <AlertTriangle size={17} className="mt-0.5 shrink-0 text-ink-strong" aria-hidden="true" />
           <div>
-            <p className="data-row font-semibold text-white">This cannot be undone.</p>
+            <p className="data-row font-semibold text-ink-strong">This cannot be undone.</p>
             <p className="data-row mt-2 leading-relaxed">
               Your current alias is permanently retired. Reports filed under it will no longer appear in “My reports”
               from this browser, because ownership follows the pseudonym. Save the reference codes of any reports you

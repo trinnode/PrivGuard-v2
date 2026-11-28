@@ -5,7 +5,7 @@ import type { BadgeTone } from "./badge";
 import { Card } from "./card";
 import { cn } from "./cn";
 
-/* Icon tiles stay square and grayscale-surfaced; tone only selects an allowed
+/* Icon tiles stay square and have a gray surface. Tone only selects an allowed
  * ink colour, never a coloured or rounded background. */
 const iconTone: Record<BadgeTone, string> = {
   neutral: "bg-sunken text-muted",

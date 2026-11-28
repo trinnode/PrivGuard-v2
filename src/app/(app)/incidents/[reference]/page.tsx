@@ -4,7 +4,6 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
-  Bot,
   ExternalLink,
   FileText,
   HeartHandshake,
@@ -22,7 +21,7 @@ import {
 } from "@/lib/taxonomy";
 import { concealmentConfig } from "@/lib/constants";
 import { requireViewer, scopeFor } from "@/components/app/access";
-import { ReporterNoteForm, RequestConcealmentForm, RequestCourtRunForm } from "@/components/app/review-actions";
+import { ReporterNoteForm, RequestConcealmentForm } from "@/components/app/review-actions";
 import { PrintButton } from "@/components/app/print-button";
 import {
   Card,
@@ -51,7 +50,6 @@ const eventLabels: Partial<Record<EventType, string>> = {
   NOTE_ADDED: "Note added",
   EXPORTED: "Exported",
   MERGED: "Merged into a case",
-  AGENT_REVIEWED: "Agent court run",
   DELETED: "Deleted",
 };
 
@@ -94,14 +92,6 @@ export default async function IncidentDetailPage({
       },
       tags: { include: { tag: true } },
       case: { select: { id: true, caseCode: true, status: true } },
-      agentRuns: {
-        orderBy: { startedAt: "desc" },
-        take: 1,
-        include: {
-          verdicts: { select: { role: true, summary: true, riskScore: true, confidence: true } },
-          _count: { select: { verdicts: true } },
-        },
-      },
     },
   });
 
@@ -130,8 +120,6 @@ export default async function IncidentDetailPage({
     .slice(0, 4);
   const resources = recommended.length > 0 ? recommended : allResources.slice(0, 3);
 
-  const latestRun = incident.agentRuns[0];
-  const judgeVerdict = latestRun?.verdicts.find((verdict) => verdict.role === "JUDGE");
   const canRequestConcealment =
     !viewer.isAdmin &&
     (incident.concealmentStatus === "NONE" ||
@@ -345,51 +333,6 @@ export default async function IncidentDetailPage({
             )}
           </Card>
 
-          <Card title="Agent court" description="Advisory only — never a final decision">
-            {latestRun ? (
-              <>
-                <dl>
-                  <DataRow label="Run">
-                    <span className="data-strong">{latestRun.id.slice(0, 12)}…</span>
-                  </DataRow>
-                  <DataRow label="Status">
-                    <ToneBadge tone={latestRun.status === "COMPLETED" ? "success" : latestRun.status === "FAILED" ? "danger" : "info"}>
-                      {latestRun.status}
-                    </ToneBadge>
-                  </DataRow>
-                  <DataRow label="Verdicts">{latestRun._count.verdicts} of 6 roles</DataRow>
-                  <DataRow label="Human review">
-                    <ToneBadge tone={latestRun.humanReview === "PENDING" ? "neutral" : "brand"}>
-                      {latestRun.humanReview}
-                    </ToneBadge>
-                  </DataRow>
-                </dl>
-                {judgeVerdict ? (
-                  <blockquote className="mt-3 border-l-2 border-brand bg-brand-soft px-4 py-3 text-sm italic leading-relaxed text-brand">
-                    “{judgeVerdict.summary}”
-                  </blockquote>
-                ) : null}
-                {viewer.isStaff ? (
-                  <Link
-                    href={`/admin/court/${latestRun.id}`}
-                    className="mt-4 inline-flex items-center gap-1.5 font-mono text-[12px] uppercase tracking-[0.08em] text-brand hover:underline"
-                  >
-                    Open verdict <ArrowUpRight size={14} aria-hidden="true" />
-                  </Link>
-                ) : null}
-              </>
-            ) : (
-              <>
-                <p className="mb-3 font-mono text-[12px] text-muted">No agent run has been recorded for this report.</p>
-                {viewer.isStaff ? (
-                  <div className="no-print">
-                    <RequestCourtRunForm incidentId={incident.id} referenceCode={incident.referenceCode} />
-                  </div>
-                ) : null}
-              </>
-            )}
-          </Card>
-
           <Card
             title="Recommended support"
             description="Matched to the classification and harms in this report"
@@ -424,9 +367,6 @@ export default async function IncidentDetailPage({
               Printing produces a local copy for your records. Platform exports are recorded in the audit log; your
               pseudonym stays protected wherever concealment is active.
             </p>
-            <Link href="/resources" className="mt-3 inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-brand hover:underline">
-              <Bot size={13} aria-hidden="true" /> How the court uses this data
-            </Link>
           </Card>
 
           {incident.decisions.length > 0 ? (

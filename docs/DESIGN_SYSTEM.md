@@ -1,10 +1,15 @@
-# Design system — Dark Tech
+# Design system. Dark Tech
 
-PrivGuard v2 uses a deliberately closed visual language. Every surface is black
-or near-black; information is carried by typography, hairline rings and two
-accent colours. There is no light theme.
+PrivGuard uses a closed visual language. Two themes share the same shapes,
+typography and accents. Only the neutral surfaces change.
 
-## 1. Palette (closed)
+## 1. Themes
+
+The root layout reads `pg-theme` from local storage before the page paints.
+The value is `system`, `light` or `dark`. The Theme control cycles through
+those values in the header and the workspace top bar.
+
+Dark theme:
 
 | Token | Value | Use |
 | --- | --- | --- |
@@ -12,63 +17,73 @@ accent colours. There is no light theme.
 | `--surface` | `#0a0a0a` | Cards, panels, inputs |
 | `--surface-sunken` | `#1f1f1f` | Status chips, subtle fills |
 | `--ink` / `--ink-strong` | `#ededed` / `#ffffff` | Text |
-| `--ink-muted` | `#999999` | Metadata, metrics labels |
-| `--line` | `rgba(255,255,255,0.145)` | 1px card ring / dividers |
-| `--brand` | `#52a8ff` | Active state, focus, progress focus |
-| `--success` | `#62c073` | Pass / positive indicators |
-| neutral error | `#ededed` | Fail / error chips |
-| primary button | `#ffffff` on `#121212` | Brutalist CTA |
+| `--ink-muted` | `#999999` | Metadata, metric labels |
+| `--line` | `rgba(255,255,255,0.145)` | Hairline ring and dividers |
+| primary button | `#ffffff` on `#121212` | Square call to action |
 
-No other hue is permitted. The former terracotta/teal brand palette was removed.
+Light theme flips the neutrals. The canvas is `#fafafa`, cards are `#ffffff`,
+text is `#121212` and muted text is `#666666`. The accents stay the same.
+
+The only accents in either theme are `#52a8ff` for active states and focus,
+and `#62c073` for positive states. Neutral errors use `#ededed` in dark mode
+and `#121212` in light mode. No other hue is used.
+
+Sections with dark imagery, such as the hero and the site header, use the
+`.hero-dark` class. That class keeps light text and a white button even when
+the rest of the app is in light mode.
 
 ## 2. Typography
 
-- **Inter Display** — editorial headlines, weight 500, tracking `-1px` to `-3.36px`. Use `.headline-fluid` for `clamp(32px, 5vw, 60px)`.
-- **Inter** — body copy at 16px.
-- **Geist Mono** — every ID, metric, table row, timestamp, status label and unit. Muted data colour is `#999999`.
+Inter Display is used for editorial headlines at weight 500 with tight
+tracking. Use `.headline-fluid` for sizes from 32px to 60px. Inter is used for
+body copy at 16px. Geist Mono is used for every ID, metric, table row,
+timestamp, status label and unit. Muted data colour is `#999999` in dark mode
+and `#666666` in light mode.
 
-Fonts are self-hosted woff2 in `public/fonts/` and preloaded in the root layout.
+Fonts are woff2 files hosted locally in `public/fonts/` and preloaded in the
+root layout.
 
 ## 3. Shape language
 
-The contrast is intentional:
+Buttons are square. They use `border-radius: 0`, the button surface token and
+the button text token. Classes: `.btn-square`, `.btn-square-lg` and
+`.btn-square-ghost`.
 
-- **Buttons are square** — `border-radius: 0`, white background, `#121212` text. Class: `.btn-square` / `.btn-square-lg` / `.btn-square-ghost`.
-- **Status chips are pills** — `border-radius: 100px`, `#1f1f1f` background, 6px status dot, 12px uppercase Geist Mono. Class: `.v-chip` or React `<VChip>`.
-- **Cards are square** — `#0a0a0a` with an inset 1px `rgba(255,255,255,.145)` ring. Class: `.card` / `.card-raised`.
-- Only the 6px status dot and the chip itself may be round.
+Status chips are pills. They use `border-radius: 100px`, the sunken surface,
+a 6px status dot and 12px uppercase Geist Mono. Classes: `.v-chip` and the
+React `<VChip>` component.
 
-## 4. Components
+Cards are square. They use the card surface and an inset hairline ring.
+Classes: `.card` and `.card-raised`.
 
-`src/components/darktech/index.tsx` exports the canonical primitives:
+Only status chips, status dots and the floating navigation bar may be round.
 
-- `BrandMark` / `Wordmark` — Lucide `ShieldCheck` inside a square hairline tile with a single blue corner pixel.
-- `MarketingHeader` — absolute at `top: 38px`, horizontal padding 56px at desktop, centered nav, `btn-square` CTA with `ArrowUpRight`; becomes a full-screen mobile menu under `md`.
-- `VChip` — status pill with `pass | warn | fail | active | neutral`.
-- `TimelineBar` — track with an absolutely positioned fill: `left` = start %, `width` = duration %, fill `rgba(255,255,255,.18)` or `#52a8ff` when focused.
-- `EventStreamCard` — trace header chips, 240px scrollable event sidebar with status dots, and a SPAN / START / DURATION table where START is a `TimelineBar`.
-- `MetricGrid` — four border-connected cells with 56px Geist Mono values, `-3.36px` tracking, unit and muted subline.
+## 4. Icon discipline
 
-## 5. Landing structure
-
-1. Absolute header over a `100svh` hero.
-2. Hero image `public/hero-dark.jpg` (`object-fit: cover`) with the exact scrim: `linear-gradient(to top, rgba(0,0,0,0.76) 0%, rgba(0,0,0,0) 93.785%)`.
-3. `.headline-fluid` headline, 752px max-width; 16px `#e7e7e7` subtext; large square CTA.
-4. Bento feature grid: Regression, Failure Clustering, Version Replay.
-5. Event Stream card.
-6. Four-cell Metrics grid.
-
-## 6. Icon discipline
-
-All icons come from `lucide-react`. No hand-drawn SVG paths and no Unicode glyphs
-(`→`, `✓`, `↗`) used as icons. The favicon is generated from Lucide icon data by
+All icons come from Lucide. No hand drawn SVG paths and no Unicode glyphs are
+used as icons. The favicon is generated from Lucide icon data by
 `scripts/generate-favicon.mjs`.
 
-## 7. Accessibility
+## 5. Shared components
 
-- Visible `#52a8ff` focus ring on every interactive element.
-- All data tables include caption and `scope="col"`.
-- Status is always text plus dot — never colour alone.
-- `prefers-reduced-motion` disables animation.
-- Mobile navigation is a full-screen dialog with close control.
-- Responsive at 375 / 768 / 1024 / 1440px; no horizontal scroll on mobile.
+`src/components/darktech/index.tsx` exports the canonical primitives.
+`BrandMark` and `Wordmark` form the identity. `MarketingHeader` is absolute at
+38px from the top with 56px horizontal padding, centered navigation and a
+full screen mobile menu. `VChip` renders status pills. `TimelineBar` draws a
+relative start and duration. `EventStreamCard` shows a trace sidebar beside a
+span table. `MetricGrid` renders four border connected cells.
+
+`src/components/aceternity/` contains two Aceternity inspired pieces adapted
+to these tokens. `Sparkles` renders a configurable particle field behind
+content using tsparticles and Motion. `MorphingHero` uses platform pills that
+pop into the headline, a navigation bar that springs into a floating bar on
+scroll, and a case studio mockup. Both respect reduced motion.
+`SimpleFooterFourGrids` gives the landing page four link columns.
+
+## 6. Accessibility
+
+Every interactive element has a visible blue focus ring. Data tables include
+a caption and column scopes. Status always appears as text plus a dot, never
+as colour alone. Reduced motion disables animation. Mobile navigation is a
+full screen dialog with a close control. Layouts are checked at 375, 768,
+1024 and 1440px.

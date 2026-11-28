@@ -53,11 +53,11 @@ function PageHead({
   return (
     <header className="mb-7 flex flex-col gap-5 border-b border-[var(--line)] pb-7 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        {eyebrow ? <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.18em] text-[#52a8ff]">{eyebrow}</p> : null}
-        <h1 className="font-display text-[clamp(30px,4vw,46px)] font-medium leading-[1.04] tracking-[-0.04em] text-white">
+        {eyebrow ? <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.18em] text-brand">{eyebrow}</p> : null}
+        <h1 className="font-display text-[clamp(30px,4vw,46px)] font-medium leading-[1.04] tracking-[-0.04em] text-ink-strong">
           {title}
         </h1>
-        {description ? <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#999999]">{description}</p> : null}
+        {description ? <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">{description}</p> : null}
       </div>
       {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
     </header>
@@ -198,14 +198,14 @@ export default async function AdminQueuePage({ searchParams }: { searchParams: P
       <PageHead
         eyebrow="Operations / Admin"
         title="Review queue"
-        description="Human-controlled moderation. Concealment approvals, triage states and assignments are recorded as decisions — agent output never changes them automatically."
+        description="Staff moderation. Concealment approvals, triage states and assignments are recorded as decisions in the case history."
         actions={
-          <span className="data-row border border-[var(--line)] bg-[#0a0a0a] px-3 py-2">{total} in view</span>
+          <span className="data-row border border-[var(--line)] bg-surface px-3 py-2">{total} in view</span>
         }
       />
 
       <form method="get" action="/admin/queue" className="card mb-5 px-5 py-5">
-        <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.14em] text-[#999999]">Filters</p>
+        <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">Filters</p>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           <label className="block">
             <span className="label">Search</span>
@@ -226,7 +226,7 @@ export default async function AdminQueuePage({ searchParams }: { searchParams: P
           ))}
           <div className="flex items-end gap-2">
             <button type="submit" className="btn-square">Apply filters</button>
-            <Link href="/admin/queue" className="px-3 py-2 font-mono text-[12px] text-[#999999] hover:text-[#52a8ff]">
+            <Link href="/admin/queue" className="px-3 py-2 font-mono text-[12px] text-muted hover:text-brand">
               Clear
             </Link>
           </div>
@@ -248,7 +248,7 @@ export default async function AdminQueuePage({ searchParams }: { searchParams: P
                     <th
                       key={column}
                       scope="col"
-                      className="border-b border-[var(--line)] px-4 py-3 text-left font-mono text-[11px] font-normal uppercase tracking-[0.14em] text-[#999999]"
+                      className="border-b border-[var(--line)] px-4 py-3 text-left font-mono text-[11px] font-normal uppercase tracking-[0.14em] text-muted"
                     >
                       {column}
                     </th>
@@ -260,7 +260,7 @@ export default async function AdminQueuePage({ searchParams }: { searchParams: P
                   const ageMs = referenceTime - incident.updatedAt.getTime();
                   const recency = Math.max(0, 100 - Math.min(100, (ageMs / (1000 * 60 * 60 * 24 * 30)) * 100));
                   return (
-                    <tr key={incident.id} className="align-top transition-colors hover:bg-white/[0.025]">
+                    <tr key={incident.id} className="align-top transition-colors hover:bg-ink/[0.04]">
                       <td className="data-row whitespace-nowrap border-b border-[var(--line)] px-4 py-3">
                         <span className="flex items-center gap-2">
                           <span
@@ -273,15 +273,15 @@ export default async function AdminQueuePage({ searchParams }: { searchParams: P
                             }`}
                             aria-hidden="true"
                           />
-                          <Link href={`/admin/incidents/${incident.referenceCode}`} className="text-[#52a8ff] hover:underline">
+                          <Link href={`/admin/incidents/${incident.referenceCode}`} className="text-brand hover:underline">
                             {incident.referenceCode}
                           </Link>
                         </span>
-                        <span className="mt-1 block text-[10px] text-[#999999]">TRC-{incident.id.slice(0, 8).toUpperCase()}</span>
+                        <span className="mt-1 block text-[10px] text-muted">TRC-{incident.id.slice(0, 8).toUpperCase()}</span>
                       </td>
                       <td className="data-row whitespace-nowrap border-b border-[var(--line)] px-4 py-3">
-                        <span className="block text-white">{incident.reporter?.alias ?? "Unlinked"}</span>
-                        <span className="mt-0.5 block text-[10px] text-[#999999]">{incident.reporter?.publicId.slice(0, 8) ?? "—"}</span>
+                        <span className="block text-ink-strong">{incident.reporter?.alias ?? "Unlinked"}</span>
+                        <span className="mt-0.5 block text-[10px] text-muted">{incident.reporter?.publicId.slice(0, 8) ?? "—"}</span>
                       </td>
                       <td className="data-row max-w-52 border-b border-[var(--line)] px-4 py-3" title={labelFor(INCIDENT_CLASSIFICATIONS, incident.classification)}>
                         <span className="block truncate">{labelFor(INCIDENT_CLASSIFICATIONS, incident.classification)}</span>
@@ -315,16 +315,16 @@ export default async function AdminQueuePage({ searchParams }: { searchParams: P
                         ) : incident.concealmentStatus === "GRANTED" ? (
                           <ConcealmentDecisionForm incidentId={incident.id} referenceCode={incident.referenceCode} decision="REVOKED" label="Revoke" />
                         ) : (
-                          <span className="data-row text-[#999999]">No action</span>
+                          <span className="data-row text-muted">No action</span>
                         )}
                       </td>
                       <td className="data-row border-b border-[var(--line)] px-4 py-3">
                         <AssignmentForm incidentId={incident.id} referenceCode={incident.referenceCode} current={incident.assignedToId} reviewers={reviewers} />
-                        {incident.assignedTo ? <span className="mt-1 block text-[10px] text-[#999999]">{incident.assignedTo.name}</span> : null}
+                        {incident.assignedTo ? <span className="mt-1 block text-[10px] text-muted">{incident.assignedTo.name}</span> : null}
                       </td>
                       <td className="border-b border-[var(--line)] px-4 py-3">
                         {incident.flags.length === 0 ? (
-                          <span className="data-row text-[#999999]">None</span>
+                          <span className="data-row text-muted">None</span>
                         ) : (
                           <div className="flex flex-wrap gap-1.5">
                             {incident.flags.map((flag, index) => (
@@ -334,7 +334,7 @@ export default async function AdminQueuePage({ searchParams }: { searchParams: P
                         )}
                       </td>
                       <td className="data-row whitespace-nowrap border-b border-[var(--line)] px-4 py-3">
-                        <span className="block text-white">{formatDate(incident.updatedAt)}</span>
+                        <span className="block text-ink-strong">{formatDate(incident.updatedAt)}</span>
                         <span className="mt-2 block w-24">
                           <TimelineBar start={0} duration={recency} active={recency > 60} />
                         </span>
@@ -348,7 +348,7 @@ export default async function AdminQueuePage({ searchParams }: { searchParams: P
         )}
         <nav className="flex items-center justify-between gap-3 border-t border-[var(--line)] px-5 py-3" aria-label="Pagination">
           <span className="data-row">
-            Page <span className="text-white">{page}</span> of <span className="text-white">{totalPages}</span>
+            Page <span className="text-ink-strong">{page}</span> of <span className="text-ink-strong">{totalPages}</span>
           </span>
           <div className="flex items-center gap-2">
             {page > 1 ? (

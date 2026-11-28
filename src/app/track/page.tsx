@@ -40,7 +40,7 @@ export default function TrackPage() {
             <h1 className="headline-fluid mt-6">
               Your code stays with you.
             </h1>
-            <p className="mt-6 max-w-[640px] text-[16px] leading-relaxed text-[#e7e7e7]">
+            <p className="mt-6 max-w-[640px] text-[16px] leading-relaxed text-muted">
               PrivGuard does not send reference codes by email, SMS or push notification. This page explains what you
               saved when you submitted and how to find an account-linked report.
             </p>
@@ -54,7 +54,7 @@ export default function TrackPage() {
             <div>
               <TrackLookup />
               <div className="card mt-5 p-6">
-                <h2 className="font-display text-base font-medium tracking-[-0.02em] text-white">
+                <h2 className="font-display text-base font-medium tracking-[-0.02em] text-ink-strong">
                   If you reported anonymously
                 </h2>
                 <p className="mt-3 text-sm leading-relaxed text-muted">
@@ -62,7 +62,7 @@ export default function TrackPage() {
                   your reference code should not automatically gain access to what you wrote. Your private reporter
                   token, held only by you, is what makes the difference.
                 </p>
-                <Link href="/report" className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-brand transition-colors hover:text-white">
+                <Link href="/report" className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-brand transition-colors hover:text-ink-strong">
                   Start a new report instead
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
@@ -74,8 +74,8 @@ export default function TrackPage() {
                 const Icon = note.icon;
                 return (
                   <section key={note.title} className="card p-6">
-                    <Icon className="h-4 w-4 text-white" strokeWidth={1.7} aria-hidden="true" />
-                    <h2 className="mt-6 font-display text-sm font-medium tracking-[-0.02em] text-white">
+                    <Icon className="h-4 w-4 text-ink-strong" strokeWidth={1.7} aria-hidden="true" />
+                    <h2 className="mt-6 font-display text-sm font-medium tracking-[-0.02em] text-ink-strong">
                       {note.title}
                     </h2>
                     <p className="mt-2 text-xs leading-relaxed text-muted">{note.body}</p>

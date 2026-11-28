@@ -52,7 +52,7 @@ function normalizeServerErrors(raw: SubmitReportState["errors"]): FieldErrors {
   if (!raw) return normalized;
   for (const [key, value] of Object.entries(raw)) {
     // Actions currently return one message per field, but accepting a list
-    // keeps the wizard compatible with future multi-error responses.
+    // keeps the wizard compatible with future responses that list several errors.
     const first = Array.isArray(value) ? value[0] : value;
     if (typeof first !== "string" || first.length === 0) continue;
     normalized[FIELD_ALIASES[key] ?? key] = first;
@@ -129,7 +129,7 @@ export function ReportWizard() {
 
     if (index === 1) {
       if (narrative.trim().length < 40) {
-        found.narrative = "Write a little more — at least a few sentences (40 characters).";
+        found.narrative = "Write a little more. At least a few sentences, around 40 characters.";
       }
       if (selectedHarms.length === 0) {
         found.harms = "Choose at least one effect, even if it is ‘another kind of harm’.";
@@ -235,7 +235,7 @@ export function ReportWizard() {
           </span>
           <VChip status="pass">recorded</VChip>
         </div>
-        <h2 className="mt-8 font-display text-2xl font-medium tracking-[-0.03em] text-white">
+        <h2 className="mt-8 font-display text-2xl font-medium tracking-[-0.03em] text-ink-strong">
           Your report was recorded.
         </h2>
         <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted">
@@ -249,7 +249,7 @@ export function ReportWizard() {
               <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">Reference code</p>
               <VChip status="pass">case id</VChip>
             </div>
-            <p className="mt-4 break-all font-mono text-2xl font-medium tracking-tight text-white sm:text-3xl">
+            <p className="mt-4 break-all font-mono text-2xl font-medium tracking-tight text-ink-strong sm:text-3xl">
               {state.reference}
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
@@ -268,7 +268,7 @@ export function ReportWizard() {
               <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink">Private reporter token</p>
               <VChip status="warn">private</VChip>
             </div>
-            <p className="mt-4 break-all font-mono text-sm text-white">{state.reporterToken}</p>
+            <p className="mt-4 break-all font-mono text-sm text-ink-strong">{state.reporterToken}</p>
             <p className="mt-3 text-xs leading-relaxed text-muted">
               Save this now. Anyone holding it can see your reports, so do not share it or paste it into a public place.
             </p>
@@ -279,10 +279,10 @@ export function ReportWizard() {
         ) : null}
 
         <div className="mt-9 flex flex-wrap gap-6 text-sm">
-          <Link href="/" className="text-muted transition-colors hover:text-white">
+          <Link href="/" className="text-muted transition-colors hover:text-ink-strong">
             Return home
           </Link>
-          <Link href="/report" className="inline-flex items-center gap-1.5 text-brand transition-colors hover:text-white">
+          <Link href="/report" className="inline-flex items-center gap-1.5 text-brand transition-colors hover:text-ink-strong">
             Start another report
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </Link>
@@ -321,7 +321,7 @@ export function ReportWizard() {
           {STEPS.map((item, index) => (
             <div key={item.title} className="flex-1">
               <div className={`h-1 ${index <= step ? "bg-brand" : "bg-sunken"}`} />
-              <p className={`mt-2 font-mono text-[11px] uppercase tracking-[0.1em] ${index === step ? "text-white" : "text-muted"}`}>
+              <p className={`mt-2 font-mono text-[11px] uppercase tracking-[0.1em] ${index === step ? "text-ink-strong" : "text-muted"}`}>
                 {item.short}
               </p>
             </div>
@@ -336,7 +336,7 @@ export function ReportWizard() {
                 disabled={index >= step || isPending}
                 onClick={() => setStep(index)}
                 aria-current={index === step ? "step" : undefined}
-                className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-muted transition-colors enabled:hover:text-white disabled:cursor-default"
+                className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-muted transition-colors enabled:hover:text-ink-strong disabled:cursor-default"
               >
                 <span
                   className={`grid h-6 w-6 place-items-center border font-mono text-[11px] ${

@@ -4,8 +4,6 @@ import {
   ClipboardList,
   FileWarning,
   FolderOpen,
-  Gavel,
-  Scale,
   ShieldAlert,
   ShieldCheck,
 } from "lucide-react";
@@ -51,12 +49,12 @@ function PageHead({
     <header className="mb-8 flex flex-col gap-5 border-b border-[var(--line)] pb-7 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         {eyebrow ? (
-          <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.18em] text-[#52a8ff]">{eyebrow}</p>
+          <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.18em] text-brand">{eyebrow}</p>
         ) : null}
-        <h1 className="font-display text-[clamp(30px,4vw,46px)] font-medium leading-[1.04] tracking-[-0.04em] text-white">
+        <h1 className="font-display text-[clamp(30px,4vw,46px)] font-medium leading-[1.04] tracking-[-0.04em] text-ink-strong">
           {title}
         </h1>
-        {description ? <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#999999]">{description}</p> : null}
+        {description ? <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">{description}</p> : null}
       </div>
       {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
     </header>
@@ -83,9 +81,9 @@ function Panel({
       {title ? (
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--line)] px-5 py-4">
           <div>
-            <h2 className="font-display text-[17px] font-medium tracking-[-0.03em] text-white">{title}</h2>
+            <h2 className="font-display text-[17px] font-medium tracking-[-0.03em] text-ink-strong">{title}</h2>
             {description ? (
-              <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.12em] text-[#999999]">{description}</p>
+              <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.12em] text-muted">{description}</p>
             ) : null}
           </div>
           {action ? <div className="shrink-0">{action}</div> : null}
@@ -111,14 +109,14 @@ function Kpi({
 }) {
   const color =
     tone === "brand" || tone === "info"
-      ? "text-[#52a8ff]"
+      ? "text-brand"
       : tone === "success" || tone === "accent"
-        ? "text-[#62c073]"
-        : "text-[#999999]";
+        ? "text-success"
+        : "text-muted";
   return (
-    <article className="border-b border-r border-[var(--line)] bg-black p-5 sm:p-6">
+    <article className="border-b border-r border-[var(--line)] bg-canvas p-5 sm:p-6">
       <div className="flex items-center justify-between gap-3">
-        <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#999999]">{label}</p>
+        <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">{label}</p>
         <Icon size={16} strokeWidth={1.7} className={color} aria-hidden="true" />
       </div>
       <div className="mt-5 flex items-baseline gap-2">
@@ -153,7 +151,7 @@ function BarList({ items }: { items: { label: string; count: number; tone: Tone 
               }}
             />
           </span>
-          <span className="data-row text-right text-white">{item.count}</span>
+          <span className="data-row text-right text-ink-strong">{item.count}</span>
         </li>
       ))}
     </ul>
@@ -169,7 +167,7 @@ function Distribution({
 }) {
   return (
     <div>
-      <div className="flex h-3 w-full overflow-hidden border border-[var(--line)] bg-[#0a0a0a]" role="img" aria-label="Distribution">
+      <div className="flex h-3 w-full overflow-hidden border border-[var(--line)] bg-surface" role="img" aria-label="Distribution">
         {items.map((item) => (
           <span
             key={item.label}
@@ -191,7 +189,7 @@ function Distribution({
             <span className="data-row truncate" title={item.label}>
               {item.label}
             </span>
-            <span className="font-mono text-[12px] text-white">{item.count}</span>
+            <span className="font-mono text-[12px] text-ink-strong">{item.count}</span>
           </li>
         ))}
       </ul>
@@ -210,13 +208,13 @@ function TrendStrip({ points }: { points: { label: string; reports: number; conc
               className="block w-full bg-[#52a8ff] opacity-70 transition-opacity group-hover:opacity-100"
               style={{ height: `${Math.max((point.reports / max) * 100, 2)}%` }}
             />
-            <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 whitespace-nowrap border border-[var(--line)] bg-[#0a0a0a] px-2 py-1 font-mono text-[10px] text-white group-hover:block">
+            <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 whitespace-nowrap border border-[var(--line)] bg-surface px-2 py-1 font-mono text-[10px] text-ink-strong group-hover:block">
               {point.label} · {point.reports} reports · {point.concealed} concealed
             </span>
           </span>
         ))}
       </div>
-      <div className="mt-3 flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.1em] text-[#999999]">
+      <div className="mt-3 flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
         <span>30 day window</span>
         <span className="flex items-center gap-2">
           <span className="inline-block h-2 w-2 bg-[#52a8ff]" aria-hidden="true" /> Reports
@@ -240,8 +238,7 @@ export default async function AdminOverviewPage() {
     deniedOrRevoked,
     openFlags,
     highRisk,
-    completedRuns,
-    pendingReview,
+    duplicateCandidates,
     casesOpen,
     severityRows,
     statusRows,
@@ -255,8 +252,7 @@ export default async function AdminOverviewPage() {
     prisma.incident.count({ where: { concealmentStatus: { in: ["DENIED", "REVOKED"] } } }),
     prisma.incidentFlag.count({ where: { status: { in: ["OPEN", "INVESTIGATING"] } } }),
     prisma.incident.count({ where: { OR: [{ riskScore: { gte: 60 } }, { duplicateCandidate: true }] } }),
-    prisma.agentRun.count({ where: { status: "COMPLETED" } }),
-    prisma.agentRun.count({ where: { humanReview: "PENDING" } }),
+    prisma.incident.count({ where: { duplicateCandidate: true } }),
     prisma.incidentCase.count({ where: { status: { in: ["OPEN", "ACTIVE"] } } }),
     prisma.incident.groupBy({ by: ["severityRating"], _count: { _all: true } }),
     prisma.incident.groupBy({ by: ["status"], _count: { _all: true } }),
@@ -315,7 +311,6 @@ export default async function AdminOverviewPage() {
 
   const links = [
     { href: "/admin/queue", label: "Review queue", detail: "Concealment, triage and assignment", icon: ClipboardList },
-    { href: "/admin/court", label: "Agent court", detail: "Advisory verdicts and human review", icon: Scale },
     { href: "/admin/cases", label: "Cases", detail: "Correlated incident groups", icon: FolderOpen },
   ];
 
@@ -335,12 +330,12 @@ export default async function AdminOverviewPage() {
       <div className="grid border-l border-t border-[var(--line)] sm:grid-cols-2 xl:grid-cols-4">
         <Kpi label="All reports" value={formatCompact(total)} hint="Platform-wide" icon={ClipboardList} tone="neutral" />
         <Kpi label="Concealment requests" value={formatCompact(requests)} hint="Awaiting a human decision" icon={ShieldCheck} tone="warning" />
-        <Kpi label="Open flags" value={formatCompact(openFlags)} hint="Need triage" icon={ShieldAlert} tone="danger" />
+        <Kpi label="Flags awaiting resolution" value={formatCompact(openFlags)} hint="Need triage" icon={ShieldAlert} tone="danger" />
         <Kpi label="High-risk reports" value={formatCompact(highRisk)} hint="Score ≥ 60 or duplicate" icon={FileWarning} tone="accent" />
         <Kpi label="Identity concealed" value={formatCompact(granted)} hint="Active protection" icon={ShieldCheck} tone="brand" />
-        <Kpi label="Denied / revoked" value={formatCompact(deniedOrRevoked)} hint="Historical decisions" icon={Gavel} tone="neutral" />
-        <Kpi label="Agent runs" value={formatCompact(completedRuns)} hint="Completed" icon={Scale} tone="info" />
-        <Kpi label="Awaiting review" value={formatCompact(pendingReview)} hint="Human review pending" icon={Gavel} tone="warning" />
+        <Kpi label="Denied / revoked" value={formatCompact(deniedOrRevoked)} hint="Historical decisions" icon={ShieldAlert} tone="neutral" />
+        <Kpi label="Duplicate candidates" value={formatCompact(duplicateCandidates)} hint="Keyed matches" icon={FileWarning} tone="warning" />
+        <Kpi label="Open cases" value={formatCompact(casesOpen)} hint="Correlated groups" icon={FolderOpen} tone="info" />
       </div>
 
       <div className="mt-6 grid gap-5 xl:grid-cols-3">
@@ -370,14 +365,14 @@ export default async function AdminOverviewPage() {
               href={link.href}
               className="card group flex items-center gap-4 px-5 py-5 transition-colors hover:shadow-[inset_0_0_0_1px_var(--line-strong)]"
             >
-              <span className="grid size-10 shrink-0 place-items-center border border-[var(--line)] bg-[#0a0a0a] text-[#52a8ff]">
+              <span className="grid size-10 shrink-0 place-items-center border border-[var(--line)] bg-surface text-brand">
                 <Icon size={18} strokeWidth={1.7} aria-hidden="true" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block font-display text-[15px] font-medium tracking-[-0.02em] text-white">{link.label}</span>
-                <span className="mt-0.5 block font-mono text-[11px] text-[#999999]">{link.detail}</span>
+                <span className="block font-display text-[15px] font-medium tracking-[-0.02em] text-ink-strong">{link.label}</span>
+                <span className="mt-0.5 block font-mono text-[11px] text-muted">{link.detail}</span>
               </span>
-              <ArrowUpRight size={16} className="text-[#999999] transition-colors group-hover:text-[#52a8ff]" aria-hidden="true" />
+              <ArrowUpRight size={16} className="text-muted transition-colors group-hover:text-brand" aria-hidden="true" />
             </Link>
           );
         })}
@@ -385,17 +380,17 @@ export default async function AdminOverviewPage() {
 
       <Panel
         title="Attention queue"
-        description="Requests, flags and elevated-risk reports"
+        description="Requests, flags and duplicate candidates"
         className="mt-5"
         bodyClassName="px-0 py-0"
         action={
-          <Link href="/admin/queue" className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-[#52a8ff] hover:underline">
+          <Link href="/admin/queue" className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-brand hover:underline">
             Full queue <ArrowUpRight size={13} aria-hidden="true" />
           </Link>
         }
       >
         {queueRows.length === 0 ? (
-          <p className="data-row px-5 py-12 text-center">Queue is clear — no requests, flags or elevated-risk reports.</p>
+          <p className="data-row px-5 py-12 text-center">Queue is clear. No requests, flags or duplicate candidates.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[52rem] border-collapse">
@@ -406,7 +401,7 @@ export default async function AdminOverviewPage() {
                     <th
                       key={column}
                       scope="col"
-                      className="border-b border-[var(--line)] px-4 py-3 text-left font-mono text-[11px] font-normal uppercase tracking-[0.14em] text-[#999999]"
+                      className="border-b border-[var(--line)] px-4 py-3 text-left font-mono text-[11px] font-normal uppercase tracking-[0.14em] text-muted"
                     >
                       {column}
                     </th>
@@ -415,9 +410,9 @@ export default async function AdminOverviewPage() {
               </thead>
               <tbody>
                 {queueRows.map((incident) => (
-                  <tr key={incident.id} className="transition-colors hover:bg-white/[0.03]">
+                  <tr key={incident.id} className="transition-colors hover:bg-ink/[0.04]">
                     <td className="data-row whitespace-nowrap border-b border-[var(--line)] px-4 py-3">
-                      <Link href={`/admin/incidents/${incident.referenceCode}`} className="text-[#52a8ff] hover:underline">
+                      <Link href={`/admin/incidents/${incident.referenceCode}`} className="text-brand hover:underline">
                         {incident.referenceCode}
                       </Link>
                     </td>
@@ -440,7 +435,7 @@ export default async function AdminOverviewPage() {
                         {concealmentConfig[incident.concealmentStatus].label}
                       </Chip>
                     </td>
-                    <td className="data-row border-b border-[var(--line)] px-4 py-3 text-white">{incident.riskScore}</td>
+                    <td className="data-row border-b border-[var(--line)] px-4 py-3 text-ink-strong">{incident.riskScore}</td>
                     <td className="data-row whitespace-nowrap border-b border-[var(--line)] px-4 py-3">{formatDate(incident.updatedAt)}</td>
                   </tr>
                 ))}
@@ -452,7 +447,7 @@ export default async function AdminOverviewPage() {
 
       <p className="data-row mt-5 flex items-center gap-2">
         <ShieldCheck size={14} aria-hidden="true" />
-        {casesOpen} open case(s). Agent verdicts are advisory only; human reviewers make every final decision.
+        {casesOpen} open case(s). Staff decisions are recorded in the case history.
       </p>
     </>
   );

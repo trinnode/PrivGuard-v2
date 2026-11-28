@@ -14,9 +14,9 @@ export type BadgeTone =
 
 /*
  * All badges are `.v-chip` pills: 100px radius, #1f1f1f surface, 12px Geist
- * Mono uppercase text and a 6px status dot. Only four dot colours are used —
- * pass #62c073, warn #999999, fail #ededed, active #52a8ff. The text label is
- * always rendered alongside the dot so colour is never the only signal.
+ * Mono uppercase text and a 6px status dot. Only four dot colours are used.
+ * They are pass #62c073, warn #999999, fail #ededed and active #52a8ff. The
+ * text label is always rendered with the dot so colour is never the only signal.
  */
 const toneClass: Record<BadgeTone, string> = {
   neutral: "v-chip",
@@ -33,7 +33,7 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   children: ReactNode;
 }
 
-/** Compact, non-interactive label. Always pairs colour with its text. */
+/** Compact label that cannot be clicked. Always pairs colour with its text. */
 export function Badge({
   tone = "neutral",
   className,

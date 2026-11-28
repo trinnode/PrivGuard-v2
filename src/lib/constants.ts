@@ -1,14 +1,13 @@
 import type {
-  AgentRole,
   AuditEventType,
   ConcealmentStatus,
-  FindingSeverity,
   FlagType,
   IncidentStatus,
   ModerationStatus,
 } from "@/generated/prisma/client";
 
 type Tone = "neutral" | "brand" | "accent" | "success" | "warning" | "danger" | "info";
+export type SeverityKey = "INFO" | "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
 
 export const toneClasses: Record<Tone, string> = {
   neutral: "border-line bg-sunken text-muted",
@@ -54,21 +53,12 @@ export const flagConfig: Record<FlagType, { label: string; tone: Tone }> = {
   OTHER: { label: "Other", tone: "neutral" },
 };
 
-export const findingSeverityConfig: Record<FindingSeverity, { label: string; tone: Tone; weight: number }> = {
+export const findingSeverityConfig: Record<SeverityKey, { label: string; tone: Tone; weight: number }> = {
   INFO: { label: "Info", tone: "info", weight: 0 },
   LOW: { label: "Low", tone: "neutral", weight: 1 },
   MEDIUM: { label: "Medium", tone: "warning", weight: 2 },
   HIGH: { label: "High", tone: "accent", weight: 3 },
   CRITICAL: { label: "Critical", tone: "danger", weight: 4 },
-};
-
-export const agentRoleConfig: Record<AgentRole, { label: string; short: string; remit: string }> = {
-  INTAKE: { label: "Intake", short: "IN", remit: "Completeness, taxonomy and immediate safety" },
-  INVESTIGATOR: { label: "Investigator", short: "IV", remit: "Correlation, duplicates and pattern risk" },
-  CRITIC: { label: "Critic", short: "CR", remit: "Challenges findings, false positives and bias" },
-  RESEARCHER: { label: "Researcher", short: "RS", remit: "Maps harms and platforms to support resources" },
-  FIXER: { label: "Fixer", short: "FX", remit: "Concrete remediation and safety actions" },
-  JUDGE: { label: "Judge", short: "JU", remit: "Synthesised recommendation — advisory only" },
 };
 
 export const auditEventLabels: Record<AuditEventType, string> = {
@@ -82,8 +72,6 @@ export const auditEventLabels: Record<AuditEventType, string> = {
   INCIDENT_EXPORTED: "Report exported",
   CONSENT_CHANGED: "Consent changed",
   CONCEALMENT_CHANGED: "Concealment changed",
-  AGENT_RUN: "Agent court run",
-  AGENT_VERDICT_OVERRIDE: "Agent verdict overridden",
   ADMIN_ACTION: "Administrative action",
   IDENTITY_LINKED: "Identity linked",
   RATE_LIMITED: "Rate limited",

@@ -5,13 +5,11 @@ import type {
   CaseRelation,
   FlagStatus,
   FlagType,
-  HumanReviewStatus,
   ModerationStatus,
 } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { currentActor, requireStaff } from "@/lib/services/actor";
-import { auditIpHash } from "@/lib/services/audit";
 import {
   addFlag as addFlagService,
   addNote as addNoteService,
@@ -96,7 +94,6 @@ const CONCEALMENT_DECISIONS = new Set(["GRANTED", "DENIED", "REVOKED"]);
 const FLAG_TYPES = new Set(["SPAM", "DUPLICATE", "FALSE_REPORT", "DISTRESS", "UNSAFE_DISCLOSURE", "NEEDS_REVIEW", "OTHER"]);
 const FLAG_RESOLUTIONS = new Set(["RESOLVED", "DISMISSED"]);
 const CASE_RELATIONS = new Set(["MEMBER", "DUPLICATE_OF", "RELATED_TO"]);
-const HUMAN_REVIEWS = new Set(["PENDING", "APPROVED", "REJECTED", "OVERRIDDEN"]);
 
 function revalidateIncident(id: string): void {
   revalidatePath("/admin");
@@ -185,39 +182,7 @@ async function applyNote(formData: FormData): Promise<EmptyResult> {
     const visibility = visibilityRaw === "REPORTER_VISIBLE" || visibilityRaw === "BOTH"
       ? visibilityRaw
       : "INTERNAL";
-    const note = await addNoteService({ incidentId, body, visibility, actor });
-
-    const runId = text(formData, "runId");
-    const humanReviewRaw = text(formData, "humanReview");
-    if (runId && humanReviewRaw) {
-      const humanReview = optionalEnum<HumanReviewStatus>(
-        humanReviewRaw,
-        HUMAN_REVIEWS,
-        "human review status",
-      );
-      if (!humanReview) throw new ServiceError("VALIDATION", "Invalid human review status.");
-      await prisma.$transaction(async (tx) => {
-        await tx.agentRun.update({
-          where: { id: runId, incidentId },
-          data: {
-            humanReview,
-            reviewedById: actor.userId ?? null,
-            reviewedAt: new Date(),
-            reviewNotes: note.body,
-          },
-        });
-        await tx.auditLog.create({
-          data: {
-            eventType: "AGENT_VERDICT_OVERRIDE",
-            incidentId,
-            actorUserId: actor.userId ?? null,
-            ipHash: auditIpHash(actor.ip ?? null),
-            actionSummary: `Human review: ${humanReview}`,
-            after: { runId, humanReview },
-          },
-        });
-      });
-    }
+    await addNoteService({ incidentId, body, visibility, actor });
 
     revalidateIncident(incidentId);
     return {};

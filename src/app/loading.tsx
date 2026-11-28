@@ -11,7 +11,7 @@ export default function Loading() {
 
       <div className="grid grid-cols-2 border-t border-l border-line lg:grid-cols-4" aria-hidden="true">
         {Array.from({ length: 4 }).map((_, index) => (
-          <div key={index} className="border-b border-r border-line bg-black p-6 sm:p-8">
+          <div key={index} className="border-b border-r border-line bg-canvas p-6 sm:p-8">
             <div className="skeleton h-3 w-24" />
             <div className="skeleton mt-5 h-10 w-20" />
             <div className="skeleton mt-5 h-2 w-28" />

@@ -23,7 +23,7 @@ const nextSteps = [
   },
   {
     title: "Expect human review",
-    body: "Automated agents prepare an analysis, but a person decides what happens next. Nothing is published automatically.",
+    body: "A trained reviewer reads the report and records a decision. Nothing is published automatically.",
   },
   {
     title: "Get support if you need it",
@@ -66,7 +66,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ refere
           <div className="card-raised p-7 sm:p-10">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <span className="grid h-11 w-11 place-items-center border border-line bg-canvas">
-                <ShieldCheck className="h-5 w-5 text-white" aria-hidden="true" />
+                <ShieldCheck className="h-5 w-5 text-ink-strong" aria-hidden="true" />
               </span>
               <VChip status="pass">receipt</VChip>
             </div>
@@ -76,7 +76,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ refere
               <h1 className="headline-fluid mt-5">
                 Keep this code somewhere safe.
               </h1>
-              <p className="mt-6 max-w-[640px] text-[16px] leading-relaxed text-[#e7e7e7]">
+              <p className="mt-6 max-w-[640px] text-[16px] leading-relaxed text-muted">
                 This page repeats the reference you were given when the report was submitted. It is not a lookup service
                 and does not by itself verify a case.
               </p>
@@ -84,7 +84,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ refere
 
             <div className="card mt-9 p-6 text-center sm:p-8">
               <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">Reference code</p>
-              <p className="mt-4 break-all font-mono text-3xl font-medium tracking-tight text-white sm:text-4xl">
+              <p className="mt-4 break-all font-mono text-3xl font-medium tracking-tight text-ink-strong sm:text-4xl">
                 {code}
               </p>
               <div className="mt-7 flex justify-center">
@@ -95,7 +95,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ refere
             <div className="mt-7 flex items-start gap-3 border border-ink/25 bg-warning-soft p-5">
               <CircleAlert className="mt-0.5 h-5 w-5 shrink-0 text-ink" aria-hidden="true" />
               <div>
-                <h2 className="font-display text-sm font-medium tracking-[-0.02em] text-white">
+                <h2 className="font-display text-sm font-medium tracking-[-0.02em] text-ink-strong">
                   Anonymous reports cannot be retrieved without your private reporter token.
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-muted">
@@ -114,7 +114,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ refere
                   </p>
                   <VChip status="warn">private</VChip>
                 </div>
-                <p className="mt-4 break-all font-mono text-sm text-white">{reporterToken}</p>
+                <p className="mt-4 break-all font-mono text-sm text-ink-strong">{reporterToken}</p>
                 <p className="mt-3 text-xs leading-relaxed text-muted">
                   Shown only because this browser owns the report. Keep it private; anyone holding it can access your
                   reports.
@@ -126,7 +126,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ refere
             ) : null}
 
             <div className="mt-10 border-t border-line pt-8">
-              <h2 className="font-display text-base font-medium tracking-[-0.02em] text-white">What to do next</h2>
+              <h2 className="font-display text-base font-medium tracking-[-0.02em] text-ink-strong">What to do next</h2>
               <ol className="mt-6 space-y-5">
                 {nextSteps.map((step, index) => (
                   <li key={step.title} className="flex gap-4">
@@ -159,7 +159,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ refere
             <div className="flex items-start gap-3">
               <HeartHandshake className="mt-0.5 h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
               <div>
-                <h2 className="font-display text-sm font-medium tracking-[-0.02em] text-white">
+                <h2 className="font-display text-sm font-medium tracking-[-0.02em] text-ink-strong">
                   If you need support now
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-muted">
@@ -167,7 +167,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ refere
                 </p>
               </div>
             </div>
-            <a href="https://findahelpline.com/" className="inline-flex shrink-0 items-center gap-2 text-sm font-medium text-brand transition-colors hover:text-white">
+            <a href="https://findahelpline.com/" className="inline-flex shrink-0 items-center gap-2 text-sm font-medium text-brand transition-colors hover:text-ink-strong">
               Find a helpline
               <ExternalLink className="h-4 w-4" aria-hidden="true" />
             </a>

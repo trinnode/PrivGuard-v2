@@ -54,7 +54,7 @@ export interface ToastProviderProps {
   children: ReactNode;
 }
 
-/** Context-driven toast host with auto-dismiss and an `aria-live` viewport. */
+/** Toast host driven by context, with automatic dismissal and an `aria-live` viewport. */
 export function ToastProvider({ children }: ToastProviderProps) {
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 

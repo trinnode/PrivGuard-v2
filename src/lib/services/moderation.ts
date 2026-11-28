@@ -337,7 +337,7 @@ export type AddFlagArgs = {
   flagType: FlagType;
   reason?: string;
   riskLevel?: number;
-  source?: "manual" | "rule" | "agent";
+  source?: "manual" | "rule";
   actor: ActorContext;
 };
 

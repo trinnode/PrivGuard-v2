@@ -23,6 +23,9 @@
   --line: rgba(255, 255, 255, 0.145);
   --line-strong: rgba(255, 255, 255, 0.28);
 
+  --button-bg: #ffffff;
+  --button-fg: #121212;
+
   --brand: #52a8ff;
   --brand-strong: #52a8ff;
   --brand-soft: rgba(82, 168, 255, 0.12);
@@ -50,6 +53,58 @@
   --shadow-sm: 0 1px 0 rgba(255, 255, 255, 0.06);
   --shadow-md: 0 16px 48px rgba(0, 0, 0, 0.8);
   --shadow-lg: 0 32px 96px rgba(0, 0, 0, 0.92);
+}
+
+/* Light theme keeps the same closed palette and shape language. It only flips
+   the neutral surfaces and text so the interface stays legible in daylight. */
+.light {
+  color-scheme: light;
+
+  --canvas: #fafafa;
+  --surface: #ffffff;
+  --surface-sunken: #f1f1f1;
+  --surface-raised: #ffffff;
+  --input-bg: #ffffff;
+
+  --ink: #262626;
+  --ink-strong: #121212;
+  --ink-muted: #666666;
+  --ink-faint: #666666;
+
+  --line: rgba(0, 0, 0, 0.14);
+  --line-strong: rgba(0, 0, 0, 0.28);
+
+  --button-bg: #121212;
+  --button-fg: #ffffff;
+
+  --brand: #52a8ff;
+  --brand-strong: #52a8ff;
+  --brand-soft: rgba(82, 168, 255, 0.14);
+  --brand-ink: #ffffff;
+
+  --accent-soft: rgba(98, 192, 115, 0.14);
+  --success-soft: rgba(98, 192, 115, 0.14);
+  --warning-soft: rgba(102, 102, 102, 0.12);
+  --danger-soft: rgba(18, 18, 18, 0.08);
+  --info-soft: rgba(82, 168, 255, 0.14);
+
+  --shadow-sm: 0 1px 0 rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 16px 40px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 32px 80px rgba(0, 0, 0, 0.14);
+}
+
+/* Dark imagery keeps dark text tokens even when the app is in light mode. */
+.hero-dark {
+  --canvas: #000000;
+  --surface: #0a0a0a;
+  --surface-sunken: #1f1f1f;
+  --ink: #ededed;
+  --ink-strong: #ffffff;
+  --ink-muted: #e7e7e7;
+  --ink-faint: #999999;
+  --line: rgba(255, 255, 255, 0.145);
+  --button-bg: #ffffff;
+  --button-fg: #121212;
 }
 
 /* Font files are self-hosted woff2. "Inter Display" maps to the Inter variable
@@ -93,6 +148,8 @@
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
 
+  --color-button-bg: var(--button-bg);
+  --color-button-fg: var(--button-fg);
   --color-brand: var(--brand);
   --color-brand-strong: var(--brand-strong);
   --color-brand-soft: var(--brand-soft);
@@ -171,9 +228,9 @@
     justify-content: center;
     gap: 8px;
     border-radius: 0;
-    border: 1px solid #ffffff;
-    background: #ffffff;
-    color: #121212;
+    border: 1px solid var(--button-bg);
+    background: var(--button-bg);
+    color: var(--button-fg);
     padding: 8px 12px;
     font-family: var(--font-sans);
     font-size: 14px;
@@ -182,7 +239,7 @@
     cursor: pointer;
     transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
   }
-  .btn-square:hover { background: var(--ink); border-color: var(--ink); }
+  .btn-square:hover { opacity: 0.86; }
   .btn-square:disabled { opacity: 0.5; cursor: not-allowed; }
   .btn-square-lg { font-size: 20px; padding: 14px 20px; }
   .btn-square-ghost {

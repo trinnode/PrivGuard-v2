@@ -14,7 +14,7 @@ export interface ThemeToggleProps {
 }
 
 /**
- * Dark-only build. This control is intentionally inert: it reports the fixed
+ * Build with dark mode only. This control is intentionally inert: it reports the fixed
  * dark state and never applies, cycles to, or persists a light theme. Kept as
  * a disabled neutral indicator so existing callers still compile.
  */

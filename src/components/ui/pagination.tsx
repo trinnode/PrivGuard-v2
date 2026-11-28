@@ -38,7 +38,7 @@ function buildPages(
 const pageButtonClass =
   "flex size-9 cursor-pointer items-center justify-center border border-line bg-surface font-mono text-xs tabular text-ink transition-colors duration-150 hover:border-line-strong hover:bg-sunken disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
-/** Page navigation with ellipses, current-page state and disabled bounds. */
+/** Page navigation with ellipses, the current page and disabled bounds. */
 export function Pagination({
   page,
   totalPages,
@@ -81,7 +81,7 @@ export function Pagination({
             className={cn(
               pageButtonClass,
               item === page &&
-                "border-ink-strong bg-ink-strong font-semibold text-[#121212] hover:bg-ink-strong",
+                "border-ink-strong bg-ink-strong font-semibold text-[var(--button-fg)] hover:bg-ink-strong",
             )}
           >
             {item}

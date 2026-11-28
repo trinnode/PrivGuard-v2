@@ -34,8 +34,8 @@ export interface ModalProps {
 }
 
 /**
- * Accessible dialog: portalled to `body`, focus-trapped, Escape to dismiss and
- * focus returned to the trigger on close.
+ * Accessible dialog: portalled to `body`, focus is trapped, Escape dismisses it
+ * and focus returns to the trigger on close.
  */
 export function Modal({
   open,
@@ -125,7 +125,7 @@ export function Modal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-canvas/75 p-4 backdrop-blur-sm"
       onMouseDown={handleBackdrop}
     >
       <div

@@ -9,7 +9,7 @@ export default function AuthLayout({ children }: Readonly<{ children: React.Reac
       <header className="border-b border-line">
         <Container className="flex h-16 items-center justify-between gap-4">
           <Wordmark />
-          <Link href="/" className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-muted transition-colors hover:text-white">
+          <Link href="/" className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-muted transition-colors hover:text-ink-strong">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Back to home
           </Link>
@@ -24,7 +24,7 @@ export default function AuthLayout({ children }: Readonly<{ children: React.Reac
             <LockKeyhole className="h-3.5 w-3.5" aria-hidden="true" />
             Accounts are optional. You can always report anonymously.
           </p>
-          <Link href="/report" className="inline-flex items-center gap-1.5 text-brand transition-colors hover:text-white">
+          <Link href="/report" className="inline-flex items-center gap-1.5 text-brand transition-colors hover:text-ink-strong">
             Report without an account
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>

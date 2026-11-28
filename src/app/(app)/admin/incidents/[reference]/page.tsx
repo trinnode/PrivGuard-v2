@@ -4,9 +4,7 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
-  Bot,
   Fingerprint,
-  Scale,
   ShieldCheck,
   UserRound,
 } from "lucide-react";
@@ -33,7 +31,6 @@ import {
   AssignmentForm,
   ConcealmentDecisionForm,
   ModerationForm,
-  RequestCourtRunForm,
   ResolveFlagForm,
   StatusForm,
 } from "@/components/app/review-actions";
@@ -57,7 +54,6 @@ const eventLabels: Partial<Record<EventType, string>> = {
   NOTE_ADDED: "Note added",
   EXPORTED: "Exported",
   MERGED: "Merged into a case",
-  AGENT_REVIEWED: "Agent court run",
   DELETED: "Deleted",
 };
 
@@ -89,11 +85,11 @@ function PageHead({
   return (
     <header className="mb-7 flex flex-col gap-5 border-b border-[var(--line)] pb-7 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        {eyebrow ? <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.18em] text-[#52a8ff]">{eyebrow}</p> : null}
-        <h1 className="font-display text-[clamp(28px,3.6vw,42px)] font-medium leading-[1.04] tracking-[-0.04em] text-white">
+        {eyebrow ? <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.18em] text-brand">{eyebrow}</p> : null}
+        <h1 className="font-display text-[clamp(28px,3.6vw,42px)] font-medium leading-[1.04] tracking-[-0.04em] text-ink-strong">
           {title}
         </h1>
-        {description ? <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#999999]">{description}</p> : null}
+        {description ? <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">{description}</p> : null}
       </div>
       {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
     </header>
@@ -120,9 +116,9 @@ function Panel({
       {title ? (
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--line)] px-5 py-4">
           <div>
-            <h2 className="font-display text-[17px] font-medium tracking-[-0.03em] text-white">{title}</h2>
+            <h2 className="font-display text-[17px] font-medium tracking-[-0.03em] text-ink-strong">{title}</h2>
             {description ? (
-              <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.12em] text-[#999999]">{description}</p>
+              <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.12em] text-muted">{description}</p>
             ) : null}
           </div>
           {action ? <div className="shrink-0">{action}</div> : null}
@@ -136,8 +132,8 @@ function Panel({
 function DataRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="grid gap-1 border-b border-[var(--line)] py-3 last:border-0 sm:grid-cols-[168px_1fr] sm:gap-4">
-      <dt className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#999999]">{label}</dt>
-      <dd className="data-row min-w-0 text-white">{children}</dd>
+      <dt className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">{label}</dt>
+      <dd className="data-row min-w-0 text-ink-strong">{children}</dd>
     </div>
   );
 }
@@ -185,13 +181,6 @@ export default async function AdminIncidentPage({ params }: { params: Promise<{ 
           include: { decidedBy: { select: { name: true } } },
         },
         tags: { include: { tag: true } },
-        agentRuns: {
-          orderBy: { startedAt: "desc" },
-          include: {
-            verdicts: { select: { role: true, summary: true, riskScore: true } },
-            _count: { select: { verdicts: true } },
-          },
-        },
       },
     }),
     prisma.user.findMany({
@@ -211,7 +200,7 @@ export default async function AdminIncidentPage({ params }: { params: Promise<{ 
   return (
     <>
       <div className="mb-6">
-        <Link href="/admin/queue" className="inline-flex items-center gap-2 font-mono text-[12px] text-[#999999] hover:text-[#52a8ff]">
+        <Link href="/admin/queue" className="inline-flex items-center gap-2 font-mono text-[12px] text-muted hover:text-brand">
           <ArrowLeft size={15} aria-hidden="true" /> Back to review queue
         </Link>
       </div>
@@ -219,7 +208,7 @@ export default async function AdminIncidentPage({ params }: { params: Promise<{ 
       <PageHead
         eyebrow={`Admin · ${incident.referenceCode}`}
         title={labelFor(INCIDENT_CLASSIFICATIONS, incident.classification)}
-        description="Full case record for human review. Agent verdicts shown here are advisory; the decision record below is authoritative."
+        description="Full case record for staff review. The decision record below is authoritative."
         actions={
           <Link href={`/incidents/${incident.referenceCode}`} className="btn-square btn-square-ghost">
             Reporter view <ArrowUpRight size={14} aria-hidden="true" />
@@ -252,22 +241,22 @@ export default async function AdminIncidentPage({ params }: { params: Promise<{ 
             </dl>
             <div className="mt-5 border-t border-[var(--line)] pt-5">
               <p className="label">Narrative</p>
-              <p className="text-pretty text-sm leading-relaxed text-white">{incident.narrative}</p>
+              <p className="text-pretty text-sm leading-relaxed text-ink-strong">{incident.narrative}</p>
             </div>
           </Panel>
 
           <Panel title="Harms" description="Impact recorded at submission">
             {incident.harms.length === 0 ? (
-              <p className="data-row text-[#999999]">No harms recorded.</p>
+              <p className="data-row text-muted">No harms recorded.</p>
             ) : (
               <ul className="grid gap-3 sm:grid-cols-2">
                 {incident.harms.map((harm) => (
-                  <li key={harm.id} className="border border-[var(--line)] bg-[#0a0a0a] p-4">
-                    <p className="font-display text-[15px] font-medium text-white">{labelFor(HARM_CATEGORIES, harm.harmCategory)}</p>
+                  <li key={harm.id} className="border border-[var(--line)] bg-surface p-4">
+                    <p className="font-display text-[15px] font-medium text-ink-strong">{labelFor(HARM_CATEGORIES, harm.harmCategory)}</p>
                     <p className="data-row mt-2">
                       {harm.harmType} · {labelFor(DURATION_CHOICES, harm.duration)} · {harm.severityScore}/5
                     </p>
-                    {harm.elaboration ? <p className="data-row mt-2 text-[#999999]">{harm.elaboration}</p> : null}
+                    {harm.elaboration ? <p className="data-row mt-2 text-muted">{harm.elaboration}</p> : null}
                   </li>
                 ))}
               </ul>
@@ -278,18 +267,18 @@ export default async function AdminIncidentPage({ params }: { params: Promise<{ 
             <ol>
               {incident.events.map((event) => (
                 <li key={event.id} className="flex flex-wrap gap-4 border-b border-[var(--line)] px-5 py-3 last:border-0">
-                  <span className="data-row w-40 shrink-0 text-[#999999]">{formatDateTime(event.createdAt)}</span>
+                  <span className="data-row w-40 shrink-0 text-muted">{formatDateTime(event.createdAt)}</span>
                   <div className="min-w-0 flex-1">
-                    <p className="data-row text-white">{eventLabels[event.eventType] ?? event.eventType.replaceAll("_", " ")}</p>
-                    {event.reason ? <p className="data-row mt-1 text-[#999999]">{event.reason}</p> : null}
+                    <p className="data-row text-ink-strong">{eventLabels[event.eventType] ?? event.eventType.replaceAll("_", " ")}</p>
+                    {event.reason ? <p className="data-row mt-1 text-muted">{event.reason}</p> : null}
                     {event.fromValue || event.toValue ? (
-                      <p className="data-row mt-1 text-[#999999]">
+                      <p className="data-row mt-1 text-muted">
                         {event.fromValue ?? "—"}
                         <ArrowRight className="mx-1 inline h-3 w-3" aria-hidden="true" />
                         {event.toValue ?? "—"}
                       </p>
                     ) : null}
-                    <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.1em] text-[#999999]">{event.visibility}</p>
+                    <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.1em] text-muted">{event.visibility}</p>
                   </div>
                 </li>
               ))}
@@ -298,17 +287,17 @@ export default async function AdminIncidentPage({ params }: { params: Promise<{ 
 
           <Panel title="Notes" description="Internal and reporter-visible context">
             {incident.notes.length === 0 ? (
-              <p className="data-row mb-5 text-[#999999]">No notes yet.</p>
+              <p className="data-row mb-5 text-muted">No notes yet.</p>
             ) : (
               <ul className="mb-5 space-y-3">
                 {incident.notes.map((note) => (
-                  <li key={note.id} className="border border-[var(--line)] bg-[#0a0a0a] p-4">
+                  <li key={note.id} className="border border-[var(--line)] bg-surface p-4">
                     <div className="flex flex-wrap justify-between gap-2">
-                      <p className="data-row text-white">{note.authorUser?.name ?? note.authorReporter?.alias ?? "Unknown"}</p>
-                      <p className="data-row text-[#999999]">{formatDateTime(note.createdAt)}</p>
+                      <p className="data-row text-ink-strong">{note.authorUser?.name ?? note.authorReporter?.alias ?? "Unknown"}</p>
+                      <p className="data-row text-muted">{formatDateTime(note.createdAt)}</p>
                     </div>
-                    <p className="data-row mt-3 text-[#999999]">{note.body}</p>
-                    <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.1em] text-[#999999]">{note.visibility}</p>
+                    <p className="data-row mt-3 text-muted">{note.body}</p>
+                    <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.1em] text-muted">{note.visibility}</p>
                   </li>
                 ))}
               </ul>
@@ -325,15 +314,15 @@ export default async function AdminIncidentPage({ params }: { params: Promise<{ 
         </div>
 
         <div className="space-y-5">
-          <Panel title="Reporter identity" description="Pseudonymous by default" action={<Fingerprint size={18} className="text-[#52a8ff]" aria-hidden="true" />}>
+          <Panel title="Reporter identity" description="Pseudonymous by default" action={<Fingerprint size={18} className="text-brand" aria-hidden="true" />}>
             <div className="mb-5 grid gap-px border border-[var(--line)] bg-[var(--line)] sm:grid-cols-2">
-              <div className="bg-[#0a0a0a] p-4">
+              <div className="bg-surface p-4">
                 <p className="label">Alias</p>
-                <p className="data-row mt-2 break-all text-white">{incident.reporter?.alias ?? "Unlinked"}</p>
+                <p className="data-row mt-2 break-all text-ink-strong">{incident.reporter?.alias ?? "Unlinked"}</p>
               </div>
-              <div className="bg-[#0a0a0a] p-4">
+              <div className="bg-surface p-4">
                 <p className="label">Public ID</p>
-                <p className="data-row mt-2 break-all text-white" title={incident.reporter?.publicId}>
+                <p className="data-row mt-2 break-all text-ink-strong" title={incident.reporter?.publicId}>
                   {incident.reporter?.publicId ?? "—"}
                 </p>
               </div>
@@ -349,7 +338,7 @@ export default async function AdminIncidentPage({ params }: { params: Promise<{ 
                 {email ? (
                   <span className="break-all">{email}</span>
                 ) : (
-                  <span className="flex items-center gap-2 text-[#999999]">
+                  <span className="flex items-center gap-2 text-muted">
                     <ShieldCheck size={13} aria-hidden="true" />
                     Hidden — {canShowEmail ? "concealment active" : "admin role required"}
                   </span>
@@ -364,18 +353,18 @@ export default async function AdminIncidentPage({ params }: { params: Promise<{ 
 
           <Panel title="Concealment decisions" description="Full decision history, newest first">
             {incident.decisions.filter((decision) => decision.decisionType === "CONCEALMENT").length === 0 ? (
-              <p className="data-row text-[#999999]">No concealment decisions recorded.</p>
+              <p className="data-row text-muted">No concealment decisions recorded.</p>
             ) : (
               <ul className="space-y-2">
                 {incident.decisions
                   .filter((decision) => decision.decisionType === "CONCEALMENT")
                   .map((decision) => (
-                    <li key={decision.id} className="border border-[var(--line)] bg-[#0a0a0a] p-3">
+                    <li key={decision.id} className="border border-[var(--line)] bg-surface p-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="data-row text-white">{decision.decision}</span>
-                        <span className="data-row text-[#999999]">{formatDateTime(decision.decidedAt)}</span>
+                        <span className="data-row text-ink-strong">{decision.decision}</span>
+                        <span className="data-row text-muted">{formatDateTime(decision.decidedAt)}</span>
                       </div>
-                      {decision.rationale ? <p className="data-row mt-2 text-[#999999]">{decision.rationale}</p> : null}
+                      {decision.rationale ? <p className="data-row mt-2 text-muted">{decision.rationale}</p> : null}
                       <p className="data-row mt-2 text-[10px]">
                         {decision.decidedBy?.name ?? "System"} · {decision.isActive ? "active" : "superseded"}
                       </p>
@@ -417,9 +406,6 @@ export default async function AdminIncidentPage({ params }: { params: Promise<{ 
                   <AssignmentForm incidentId={incident.id} referenceCode={incident.referenceCode} current={incident.assignedToId} reviewers={reviewers} />
                 </div>
               </div>
-              <div className="border-t border-[var(--line)] pt-5">
-                <RequestCourtRunForm incidentId={incident.id} referenceCode={incident.referenceCode} />
-              </div>
             </div>
           </Panel>
 
@@ -427,16 +413,16 @@ export default async function AdminIncidentPage({ params }: { params: Promise<{ 
             {incident.case ? (
               <p className="data-row mb-3">
                 Primary case:{" "}
-                <Link href="/admin/cases" className="text-[#52a8ff] hover:underline">{incident.case.caseCode}</Link>
+                <Link href="/admin/cases" className="text-brand hover:underline">{incident.case.caseCode}</Link>
               </p>
             ) : null}
             {incident.caseLinks.length === 0 ? (
-              <p className="data-row text-[#999999]">No case links.</p>
+              <p className="data-row text-muted">No case links.</p>
             ) : (
               <ul className="space-y-2">
                 {incident.caseLinks.map((link) => (
                   <li key={link.id} className="flex items-center justify-between gap-2 border-b border-[var(--line)] pb-2 last:border-0">
-                    <Link href="/admin/cases" className="data-row text-[#52a8ff] hover:underline">{link.case.caseCode}</Link>
+                    <Link href="/admin/cases" className="data-row text-brand hover:underline">{link.case.caseCode}</Link>
                     <Chip tone="neutral">{link.relation.replaceAll("_", " ")}</Chip>
                   </li>
                 ))}
@@ -446,16 +432,16 @@ export default async function AdminIncidentPage({ params }: { params: Promise<{ 
 
           <Panel title="Flags" description="Review signals">
             {incident.flags.length === 0 ? (
-              <p className="data-row mb-3 text-[#999999]">No flags.</p>
+              <p className="data-row mb-3 text-muted">No flags.</p>
             ) : (
               <ul className="mb-4 space-y-2">
                 {incident.flags.map((flag) => (
-                  <li key={flag.id} className="border border-[var(--line)] bg-[#0a0a0a] p-3">
+                  <li key={flag.id} className="border border-[var(--line)] bg-surface p-3">
                     <div className="flex flex-wrap items-center gap-2">
                       <Chip tone={flagConfig[flag.flagType].tone}>{flagConfig[flag.flagType].label}</Chip>
                       <Chip tone={flag.status === "OPEN" ? "warning" : "neutral"}>{flag.status.toLowerCase()}</Chip>
                     </div>
-                    {flag.reason ? <p className="data-row mt-2 text-[#999999]">{flag.reason}</p> : null}
+                    {flag.reason ? <p className="data-row mt-2 text-muted">{flag.reason}</p> : null}
                     {flag.status === "OPEN" || flag.status === "INVESTIGATING" ? (
                       <div className="mt-3"><ResolveFlagForm flagId={flag.id} incidentId={incident.id} referenceCode={incident.referenceCode} /></div>
                     ) : null}
@@ -468,39 +454,10 @@ export default async function AdminIncidentPage({ params }: { params: Promise<{ 
             </div>
           </Panel>
 
-          <Panel title="Agent runs" description="Advisory output only">
-            {incident.agentRuns.length === 0 ? (
-              <div className="flex flex-col items-center gap-3 py-8 text-center">
-                <Bot size={20} strokeWidth={1.7} className="text-[#999999]" aria-hidden="true" />
-                <p className="data-row text-white">No agent runs</p>
-                <p className="data-row">Request a review to generate advisory verdicts.</p>
-              </div>
-            ) : (
-              <ul className="space-y-2">
-                {incident.agentRuns.map((run) => (
-                  <li key={run.id} className="border border-[var(--line)] bg-[#0a0a0a] p-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <Link href={`/admin/court/${run.id}`} className="data-row text-[#52a8ff] hover:underline">
-                        {run.id.slice(0, 12)}
-                      </Link>
-                      <Chip tone={run.status === "COMPLETED" ? "success" : run.status === "FAILED" ? "danger" : "info"}>{run.status}</Chip>
-                    </div>
-                    <p className="data-row mt-2 text-[10px]">
-                      {formatDateTime(run.startedAt)} · {run._count.verdicts}/6 verdicts · human review {run.humanReview}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <Link href="/admin/court" className="mt-5 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.1em] text-[#52a8ff] hover:underline">
-              <Scale size={13} aria-hidden="true" /> Open agent court
-            </Link>
-          </Panel>
-
           <Panel title="Classification" description="Filtered view">
             <Link
               href={`/incidents?classification=${encodeURIComponent(incident.classification)}`}
-              className="inline-flex items-center gap-2 text-sm text-[#52a8ff] hover:underline"
+              className="inline-flex items-center gap-2 text-sm text-brand hover:underline"
             >
               <UserRound size={14} aria-hidden="true" /> See similar in my scope <ArrowUpRight size={13} aria-hidden="true" />
             </Link>

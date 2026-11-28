@@ -15,7 +15,7 @@ export type ButtonSize = "sm" | "md" | "lg" | "icon";
 /*
  * Dark Tech actions are always zero-radius squares. Solid actions are white on
  * #121212; secondary treatments use the transparent hairline-ring ghost.
- * Every hover state is grayscale — the only accent allowed on a button is the
+ * Every hover state is grayscale. The only accent allowed on a button is the
  * #52a8ff focus ring supplied globally by `:focus-visible`.
  */
 const variantClasses: Record<ButtonVariant, string> = {
@@ -43,8 +43,8 @@ export interface ButtonProps extends ComponentProps<"button"> {
 }
 
 /**
- * Standard action button. Deliberately asChild-free — use the `as` pattern of a
- * separate component when a link style is needed.
+ * Standard action button. It deliberately avoids asChild. Use the `as` pattern
+ * of a separate component when a link style is needed.
  */
 export function Button({
   variant = "primary",

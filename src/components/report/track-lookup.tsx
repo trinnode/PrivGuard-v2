@@ -54,11 +54,11 @@ export function TrackLookup() {
           </div>
           <p className="text-sm leading-relaxed text-muted">
             If you reported while signed in,{" "}
-            <Link href="/sign-in" className="font-medium text-brand transition-colors hover:text-white">
+            <Link href="/sign-in" className="font-medium text-brand transition-colors hover:text-ink-strong">
               sign in
             </Link>{" "}
             to see reports linked to your account. If you reported anonymously, keep the private reporter token you
-            received — it is the only way to recover the case.
+            received. It is the only way to recover the case.
           </p>
           <p className="flex items-start gap-2 font-mono text-[11px] uppercase leading-relaxed tracking-[0.08em] text-muted">
             <KeyRound className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />

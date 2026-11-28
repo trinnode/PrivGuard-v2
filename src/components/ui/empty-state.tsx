@@ -12,7 +12,7 @@ export interface EmptyStateProps extends ComponentProps<"div"> {
   action?: ReactNode;
 }
 
-/** Calm square placeholder for zero-result lists and tables. */
+/** Calm square placeholder for lists and tables with no results. */
 export function EmptyState({
   title,
   description,

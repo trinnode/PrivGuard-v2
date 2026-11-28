@@ -17,7 +17,7 @@ export interface ToastMessage {
   title: string;
   description?: string;
   tone?: BadgeTone;
-  /** Milliseconds before auto-dismiss. `0` keeps it open. */
+  /** Milliseconds before automatic dismissal. `0` keeps it open. */
   duration?: number;
 }
 

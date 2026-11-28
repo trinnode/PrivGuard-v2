@@ -9,7 +9,7 @@ export interface WizardStep {
 
 export interface WizardStepperProps {
   steps: ReadonlyArray<WizardStep>;
-  /** Zero-based index of the current step. */
+  /** Index of the current step, starting at zero. */
   current: number;
   className?: string;
 }
@@ -17,9 +17,9 @@ export interface WizardStepperProps {
 type StepState = "complete" | "current" | "upcoming";
 
 /* Square markers only. A completed step is a solid white square, the current
- * step uses the permitted blue, and upcoming steps are hairline-outlined. */
+ * step uses the permitted blue, and upcoming steps have a hairline outline. */
 const stateClasses: Record<StepState, string> = {
-  complete: "border-ink-strong bg-ink-strong text-[#121212]",
+  complete: "border-ink-strong bg-ink-strong text-[var(--button-fg)]",
   current: "border-brand bg-brand-soft text-brand",
   upcoming: "border-line bg-surface text-faint",
 };
@@ -99,10 +99,10 @@ export function WizardStepper({
                   {step.label}
                   <span className="sr-only">
                     {state === "complete"
-                      ? " — completed"
+                      ? ", completed"
                       : state === "current"
-                        ? " — current step"
-                        : " — upcoming"}
+                        ? ", current step"
+                        : ", upcoming"}
                   </span>
                 </p>
                 {step.description ? (

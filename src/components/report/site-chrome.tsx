@@ -1,23 +1,16 @@
 import Link from "next/link";
 import {
   ArrowUpRight,
-  BookOpen,
   Check,
-  ClipboardList,
   EyeOff,
-  Gavel,
   GraduationCap,
   LockKeyhole,
-  Scale,
-  Search,
   ShieldCheck,
-  Wrench,
-  type LucideIcon,
 } from "lucide-react";
 import { Wordmark } from "@/components/darktech";
 
 /* -------------------------------------------------------------------------- */
-/* Shared public primitives — Dark Tech                                       */
+/* Shared public primitives. Dark Tech                                        */
 /* -------------------------------------------------------------------------- */
 
 export function Container({ children, className = "" }: { children: React.ReactNode; className?: string }) {
@@ -44,7 +37,7 @@ export function SectionHeading({
   return (
     <div className={align === "center" ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}>
       <SectionLabel>{label}</SectionLabel>
-      <h2 className="mt-4 text-balance font-display text-3xl font-medium tracking-[-0.035em] text-white sm:text-4xl">
+      <h2 className="mt-4 text-balance font-display text-3xl font-medium tracking-[-0.035em] text-ink-strong sm:text-4xl">
         {title}
       </h2>
       {intro ? <p className="mt-5 text-pretty text-[15px] leading-relaxed text-muted">{intro}</p> : null}
@@ -72,7 +65,6 @@ const footerGroups = [
       { href: "/about", label: "Our mission" },
       { href: "/about#principles", label: "Principles" },
       { href: "/about#privacy", label: "Privacy model" },
-      { href: "/#agent-court", label: "Agent court" },
     ],
   },
   {
@@ -92,8 +84,8 @@ export function SiteFooter() {
         <div className="max-w-xs">
           <Wordmark />
           <p className="mt-5 text-sm leading-relaxed text-muted">
-            A privacy-preserving place to document digital harm, built around human supervision and the right to stay
-            unnamed.
+            A place to document digital harm without giving up privacy, built around review by people and the right to
+            stay unnamed.
           </p>
           <p className="mt-6 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
             <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
@@ -108,7 +100,7 @@ export function SiteFooter() {
                 <li key={link.href + link.label}>
                   <Link
                     href={link.href}
-                    className="inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-white"
+                    className="inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-ink-strong"
                   >
                     {link.label}
                   </Link>
@@ -121,48 +113,10 @@ export function SiteFooter() {
       <div className="border-t border-line">
         <Container className="flex flex-col gap-3 py-6 font-mono text-[11px] uppercase tracking-[0.08em] text-muted sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} PrivGuard. Built for research and student support.</p>
-          <p>Agent verdicts are advisory. People make the final decision.</p>
+          <p>Staff decisions are recorded in the case history.</p>
         </Container>
       </div>
     </footer>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* Agent court roles                                                          */
-/* -------------------------------------------------------------------------- */
-
-export type AgentRoleInfo = {
-  short: string;
-  label: string;
-  remit: string;
-  icon: LucideIcon;
-};
-
-export const AGENT_ROLES: readonly AgentRoleInfo[] = [
-  { short: "IN", label: "Intake", remit: "Checks completeness, taxonomy and immediate safety needs.", icon: ClipboardList },
-  { short: "IV", label: "Investigator", remit: "Looks for correlations, duplicates and wider pattern risk.", icon: Search },
-  { short: "CR", label: "Critic", remit: "Challenges findings, false positives and bias in the record.", icon: Scale },
-  { short: "RS", label: "Researcher", remit: "Maps your harms and platforms to relevant support resources.", icon: BookOpen },
-  { short: "FX", label: "Fixer", remit: "Suggests concrete remediation and personal safety actions.", icon: Wrench },
-  { short: "JU", label: "Judge", remit: "Synthesises a recommendation. Advisory only — never final.", icon: Gavel },
-];
-
-export function RoleCard({ role, index }: { role: AgentRoleInfo; index: number }) {
-  const Icon = role.icon;
-  return (
-    <article className="card flex h-full flex-col p-6">
-      <div className="flex items-start justify-between gap-3">
-        <Icon className="h-5 w-5 text-white" strokeWidth={1.7} aria-hidden="true" />
-        <span className="font-mono text-[11px] tracking-[0.14em] text-muted">
-          {String(index + 1).padStart(2, "0")} / {role.short}
-        </span>
-      </div>
-      <h3 className="mt-8 font-display text-lg font-medium tracking-[-0.02em] text-white">
-        {role.label}
-      </h3>
-      <p className="mt-2 text-sm leading-relaxed text-muted">{role.remit}</p>
-    </article>
   );
 }
 
@@ -189,7 +143,7 @@ export function AuthShell({
         <div className="dot-grid pointer-events-none absolute inset-0 opacity-40" aria-hidden="true" />
         <div className="relative flex-1">
           <SectionLabel>{eyebrow}</SectionLabel>
-          <h1 className="mt-6 text-balance font-display text-4xl font-medium leading-[1.08] tracking-[-0.035em] text-white">
+          <h1 className="mt-6 text-balance font-display text-4xl font-medium leading-[1.08] tracking-[-0.035em] text-ink-strong">
             {title}
           </h1>
           <p className="mt-5 text-pretty text-[15px] leading-relaxed text-muted">{intro}</p>
@@ -215,7 +169,7 @@ export function AuthShell({
           </p>
           <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            Human-reviewed decisions
+            Decisions reviewed by people
           </p>
         </div>
       </aside>
@@ -233,7 +187,7 @@ export function AuthShell({
 /* Keep a typed helper for external links that need the exact arrow icon. */
 export function TextLink({ href, children, className = "" }: { href: string; children: React.ReactNode; className?: string }) {
   return (
-    <Link href={href} className={`inline-flex items-center gap-1.5 text-sm font-medium text-brand transition-colors hover:text-white ${className}`}>
+    <Link href={href} className={`inline-flex items-center gap-1.5 text-sm font-medium text-brand transition-colors hover:text-ink-strong ${className}`}>
       {children}
       <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
     </Link>

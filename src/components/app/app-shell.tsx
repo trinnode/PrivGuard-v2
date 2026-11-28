@@ -10,12 +10,11 @@ import {
   LifeBuoy,
   LayoutDashboard,
   Menu,
-  Scale,
   ShieldCheck,
   X,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { BrandMark } from "@/components/darktech";
+import { BrandMark, ThemeToggle } from "@/components/darktech";
 import type { ViewerNav } from "@/components/app/access";
 import { SignOutButton } from "@/components/app/sign-out-button";
 
@@ -36,14 +35,12 @@ const pageTitles: Record<string, string> = {
   "/settings/privacy": "Privacy settings",
   "/admin": "Admin overview",
   "/admin/queue": "Review queue",
-  "/admin/court": "Agent court",
   "/admin/cases": "Cases",
 };
 
 function titleFor(pathname: string): string {
   if (pageTitles[pathname]) return pageTitles[pathname] ?? "PrivGuard";
   if (pathname.startsWith("/admin/incidents/")) return "Incident review";
-  if (pathname.startsWith("/admin/court/")) return "Court run";
   if (pathname.startsWith("/incidents/")) return "Report detail";
   return "PrivGuard";
 }
@@ -66,7 +63,6 @@ function navGroups(viewer: ViewerNav): NavGroup[] {
       items: [
         { href: "/admin", label: "Admin overview", icon: LayoutDashboard, exact: true },
         { href: "/admin/queue", label: "Review queue", icon: ShieldCheck },
-        { href: "/admin/court", label: "Agent court", icon: Scale },
         { href: "/admin/cases", label: "Cases", icon: FolderOpen },
       ],
     });
@@ -146,10 +142,10 @@ function SidebarInner({
       <div className="flex items-center gap-3 border-b border-line px-5 py-5">
         <BrandMark className="size-8" />
         <div className="min-w-0">
-          <p className="font-sans text-[20px] font-medium leading-none tracking-[-0.02em] text-white">
+          <p className="font-sans text-[20px] font-medium leading-none tracking-[-0.02em] text-ink-strong">
             PrivGuard
           </p>
-          <p className="label mt-2 mb-0">Incident intelligence</p>
+          <p className="label mt-2 mb-0">Incident records</p>
         </div>
       </div>
 
@@ -157,7 +153,7 @@ function SidebarInner({
 
       <div className="border-t border-line p-3">
         <div className="flex items-center gap-3 bg-sunken px-3 py-2.5 ring-1 ring-[var(--line)]">
-          <span className="grid size-8 shrink-0 place-items-center border border-line bg-black font-mono text-[12px] font-medium text-brand">
+          <span className="grid size-8 shrink-0 place-items-center border border-line bg-canvas font-mono text-[12px] font-medium text-brand">
             {initials || "PG"}
           </span>
           <div className="min-w-0 flex-1">
@@ -169,7 +165,7 @@ function SidebarInner({
           <SignOutButton compact />
         </div>
         <p className="mt-3 px-2 font-mono text-[11px] leading-relaxed text-muted">
-          Agent output is advisory. Human reviewers decide every outcome.
+          Staff decisions are recorded in the case history.
         </p>
       </div>
     </div>
@@ -197,7 +193,7 @@ export function AppShell({ viewer, children }: { viewer: ViewerNav; children: Re
     <div className="min-h-dvh bg-canvas">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-100 focus:bg-white focus:px-3 focus:py-2 focus:font-mono focus:text-[12px] focus:text-[#121212]"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-100 focus:bg-[var(--button-bg)] focus:px-3 focus:py-2 focus:font-mono focus:text-[12px] focus:text-[var(--button-fg)]"
       >
         Skip to content
       </a>
@@ -241,7 +237,7 @@ export function AppShell({ viewer, children }: { viewer: ViewerNav; children: Re
           </button>
 
           <div className="flex min-w-0 items-baseline gap-3">
-            <span className="shrink-0 font-sans text-[20px] font-medium tracking-[-0.02em] text-white">
+            <span className="shrink-0 font-sans text-[20px] font-medium tracking-[-0.02em] text-ink-strong">
               PrivGuard
             </span>
             <span className="hidden truncate font-mono text-[12px] uppercase tracking-[0.08em] text-muted sm:inline">
@@ -257,6 +253,7 @@ export function AppShell({ viewer, children }: { viewer: ViewerNav; children: Re
                 {roleLabels[viewer.role ?? ""] ?? viewer.role ?? "Member"}
               </span>
             </span>
+            <ThemeToggle />
             <SignOutButton />
           </div>
         </header>

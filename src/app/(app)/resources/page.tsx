@@ -26,11 +26,11 @@ function PageHead({
 }) {
   return (
     <header className="mb-7 border-b border-[var(--line)] pb-7">
-      {eyebrow ? <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.18em] text-[#52a8ff]">{eyebrow}</p> : null}
-      <h1 className="font-display text-[clamp(30px,4vw,46px)] font-medium leading-[1.04] tracking-[-0.04em] text-white">
+      {eyebrow ? <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.18em] text-brand">{eyebrow}</p> : null}
+      <h1 className="font-display text-[clamp(30px,4vw,46px)] font-medium leading-[1.04] tracking-[-0.04em] text-ink-strong">
         {title}
       </h1>
-      {description ? <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#999999]">{description}</p> : null}
+      {description ? <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">{description}</p> : null}
     </header>
   );
 }
@@ -80,7 +80,7 @@ export default async function ResourcesPage({
         <label className="min-w-64 flex-1">
           <span className="label">Search resources</span>
           <span className="relative block">
-            <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#999999]" aria-hidden="true" />
+            <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
             <input
               className="input pl-9"
               type="search"
@@ -93,7 +93,7 @@ export default async function ResourcesPage({
         </label>
         <button type="submit" className="btn-square">Search</button>
         {q ? (
-          <Link href="/resources" className="px-3 py-2 font-mono text-[12px] text-[#999999] hover:text-[#52a8ff]">
+          <Link href="/resources" className="px-3 py-2 font-mono text-[12px] text-muted hover:text-brand">
             Clear
           </Link>
         ) : null}
@@ -101,17 +101,17 @@ export default async function ResourcesPage({
 
       {resources.length === 0 ? (
         <div className="card flex flex-col items-center gap-3 px-5 py-14 text-center">
-          <LifeBuoy size={20} strokeWidth={1.7} className="text-[#999999]" aria-hidden="true" />
-          <p className="data-row text-white">No resources matched</p>
+          <LifeBuoy size={20} strokeWidth={1.7} className="text-muted" aria-hidden="true" />
+          <p className="data-row text-ink-strong">No resources matched</p>
           <p className="data-row">Try a broader term, or clear the search to see everything available.</p>
-          <Link href="/resources" className="mt-2 text-sm text-[#52a8ff] hover:underline">Show all resources</Link>
+          <Link href="/resources" className="mt-2 text-sm text-brand hover:underline">Show all resources</Link>
         </div>
       ) : (
         <div className="space-y-9">
           {Array.from(groups.entries()).map(([category, items]) => (
             <section key={category}>
               <div className="mb-4 flex flex-wrap items-center gap-3 border-b border-[var(--line)] pb-3">
-                <h2 className="font-mono text-[12px] font-medium uppercase tracking-[0.18em] text-[#999999]">
+                <h2 className="font-mono text-[12px] font-medium uppercase tracking-[0.18em] text-muted">
                   {categoryLabel(category)}
                 </h2>
                 <VChip status="neutral">{String(items.length).padStart(2, "0")}</VChip>
@@ -120,14 +120,14 @@ export default async function ResourcesPage({
                 {items.map((resource) => (
                   <article key={resource.id} className="card flex flex-col gap-4 p-5">
                     <div className="flex items-start justify-between gap-3">
-                      <h3 className="font-display text-[17px] font-medium leading-snug tracking-[-0.03em] text-white">
+                      <h3 className="font-display text-[17px] font-medium leading-snug tracking-[-0.03em] text-ink-strong">
                         {resource.title}
                       </h3>
-                      <span className="grid size-9 shrink-0 place-items-center border border-[var(--line)] bg-[#0a0a0a] text-[#52a8ff]">
+                      <span className="grid size-9 shrink-0 place-items-center border border-[var(--line)] bg-surface text-brand">
                         <LifeBuoy size={17} strokeWidth={1.7} aria-hidden="true" />
                       </span>
                     </div>
-                    <p className="text-pretty text-sm leading-relaxed text-[#999999]">{resource.description}</p>
+                    <p className="text-pretty text-sm leading-relaxed text-muted">{resource.description}</p>
                     {resource.relevanceTags ? (
                       <div className="flex flex-wrap gap-1.5">
                         {resource.relevanceTags
@@ -146,7 +146,7 @@ export default async function ResourcesPage({
                           href={resource.externalLink}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 font-mono text-[12px] uppercase tracking-[0.08em] text-[#52a8ff] hover:underline"
+                          className="inline-flex items-center gap-1.5 font-mono text-[12px] uppercase tracking-[0.08em] text-brand hover:underline"
                         >
                           Visit website <ExternalLink size={13} aria-hidden="true" />
                         </a>
@@ -154,7 +154,7 @@ export default async function ResourcesPage({
                       {resource.contactPhone ? (
                         <a
                           href={`tel:${resource.contactPhone.replace(/[^+\d]/g, "")}`}
-                          className="inline-flex items-center gap-1.5 font-mono text-[12px] text-[#999999] hover:text-[#52a8ff]"
+                          className="inline-flex items-center gap-1.5 font-mono text-[12px] text-muted hover:text-brand"
                         >
                           <Phone size={13} aria-hidden="true" /> {resource.contactPhone}
                         </a>
