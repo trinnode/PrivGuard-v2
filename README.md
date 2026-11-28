@@ -40,6 +40,8 @@ The system is the v2 rewrite of the Django application documented in `RAGNER` (s
 Prerequisites: **Node.js 22+**, **Docker** (for PostgreSQL), Git. No Python, no virtualenv, no Gunicorn.
 
 ```bash
+git clone https://github.com/trinnode/PrivGuard-v2.git
+cd PrivGuard-v2
 docker compose up -d          # PostgreSQL 17 only; the app runs on the host
 cp .env.example .env          # then set the four secrets — see below
 npm install
